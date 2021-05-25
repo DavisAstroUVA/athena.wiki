@@ -41,8 +41,8 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
     * `1.0` (*default*) : uniform coordinate spacing
     * `-1.0` : user-defined mesh generation function
     * `r`= positive Real  : size ratio fixed to `r`. Solver will raise a warning if `0.9 < r < 1.1` due to a possible loss in accuracy.
-  * `ix1_bc,ox1_bc`, etc. (**mandatory**) : boundary conditions (see [[Boundary Conditions]])
-  * `ix1_mc_bc,ox1_mc_bc`, etc. (**mandatory**) : boundary conditions (see [[Boundary Conditions]])
+  * `ix1_bc,ox1_bc`, etc. (**mandatory**) : fluid boundary conditions (see [[Boundary Conditions]])
+  * `ix1_mc_bc,ox1_mc_bc`, etc. (**mandatory**) : Monte Carlo boundary conditions (see [[Boundary Conditions]])
   * `x1min,x1max,` etc. (mandatory) : positions of the refined regions
 * `<hydro>` (**mandatory**) : parameters of hydrodynamics
   * `gamma` (**mandatory** for adiabatic EOS) : adiabatic index
@@ -69,7 +69,7 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
     * `freefree` : free-free absorption
     * `user` : user abosrption function will be provided in problem generator
   * `polarized` (optional) : `true` polarized transfer and scattering, `false` unpolarized transfer and scattering (default = `false`)
-  * `boosts` (optional) : `true` transform to comoving frame for matter interaction `false` do not distinguish between comvoing and lab frames (default = `false`)
+  * `boosts` (optional) : `true` transform to comoving frame for matter interaction, `false` do not distinguish between comvoing and lab frames (default = `false`)
   * `raytrace` (optional) : `true` do not perform Monte Carlo sampling, `false` perform Monte Carlo sampling of scattering and absorption (default = `false`)
   * `stepsize` (optional) : stepsize for geodesic integration (default = 1.0e-3)
   * `varystep` (optional) : `true` step size scales to cell size, `false` step size is fixed (default = `false`)
