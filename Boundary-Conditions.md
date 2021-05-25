@@ -2,10 +2,10 @@
 The Monte Carlo boundary condition flags must be specified in the input file.
 ```
     <mesh>
-    ix1_mc_bc     = absorb          # inner-X1 boundary flag
-    ox1_mc_bc     = escape          # outer-X1 boundary flag
-    ix2_mc_bc     = user       # inner-X2 boundary flag
-    ox2_mc_bc     = user       # outer-X2 boundary flag
+    ix1_mc_bc     = absorb        # inner-X1 boundary flag
+    ox1_mc_bc     = escape        # outer-X1 boundary flag
+    ix2_mc_bc     = user          # inner-X2 boundary flag
+    ox2_mc_bc     = user          # outer-X2 boundary flag
     ix3_mc_bc     = periodic      # inner-X3 boundary flag
     ox3_mc_bc     = periodic      # outer-X3 boundary flag
 ```
