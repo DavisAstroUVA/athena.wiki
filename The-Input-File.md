@@ -50,8 +50,9 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `m` (depends) : mass of black hole
   * `a` (depends) : spin of black hole
 * `<montecarlo>` (**mandatory**) : parameters for Monte Carlo transfer
-  * `nphot` (**mandatory**) : total number of photons to be run
+  * `nphot` (**mandatory**) : total number of photon samples to be run
   * `iseed` (**mandatory**) : seed integer for pseudorandom numbers
+  * `cadence` (optional) : checkpoint Monte Carlo outputs after completing this many photon samples (see [[Outputs]])
   * `emission` (**mandatory**) : specifies mechanism for photon emission. Choices:
     * `user` : emission will be specified in problem generator
     * `freefree` : setup an array for relative weighting of emission in different cells
