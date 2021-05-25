@@ -1,1 +1,0 @@
-These pages document the Monte Carlo radiation transfer and ray tracing modules.  They will eventually be merged into the main Athena++ repository and are intended to follow the Athena++ wiki style.
