@@ -49,9 +49,11 @@ In addition to the general, mesh based outputs defined above, Athena++ supports 
 These use Athena++ block output structure described above but each have unique block parameters owing to the different types of information they encode.  As with standard Athena++ outputs, multiple outputs of each time can be specified.
 
 In post-processing mode photon samples are integrated until a requisite number (`nphot`) of photons have escaped, been absorbed, or otherwise destroyed.  For very large `nphot` this could mean that photons could run for many hours to days before completion.  Checkpointing of such runs can be accomplished by specifying the `cadence` parameter in the `<montecarlo>` block (see [[The-Input-File]]).  Currently a single `cadence` parameter is used for all requested Monte Carlo outputs.  For example `<output1>` has `file_type = spec` and `<job>/problem_id = MCtest`, specifying `nphot = 10000` and `cadence = 1000` will produce 10 output files named:
-> MCTest.out1.00000.spec
-> ...
-> MCTest.out1.00009.spec
+'''
+   MCTest.out1.00000.spec
+   ...
+    MCTest.out1.00009.spec
+'''
 Spectrum outputs are cumulative so that each file contains all photons run up until that point.  So generally only the last file needs to be retained.  In contrast, photon lists are **not cumulative** and each output must be added using the `joinlists.py` analysis tool (see [[Analysis Tools]]).
 
 #### Photon List
@@ -95,7 +97,7 @@ Tabulates the counts or specific intensity from escaping photons samples as a fu
 
 Spectrum outputs are less versatile than photon lists as control parameters need to specified at the start of integration.  But, if one is confident that the optimal parameters are well understood, they still offer significant flexibility in choosing and binning samples while not requiring additional processing after the calculation has terminated. They also produce only a single file for each run (or checkpoint) which can be useful when running with a large number of MPI processes since each process writes its own photon list.
 
-Spectrum outputs are unformatted binary files with ascii headers.  Python methods for manipulating and plotting spectra are described in [[Plotting Scripts']].
+Spectrum outputs are unformatted binary files with ascii headers.  Python methods for manipulating and plotting spectra are described in [[Plotting Scripts]].
 
 #### Photon Trajectory
 Photon trajectories tabulate the position of photon for each integration step.  Since many steps can be taken, these usually generate large files for large numbers of photons. Hence they are primarily used for testing or diagnostic purposes. Currently, they are controlled by the following block parameters:
