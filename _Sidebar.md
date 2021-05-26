@@ -17,6 +17,7 @@
 * [[Using MPI]]
 * [[General Relativity]]
 * [[Radiation Transfer]]
+  * [[Pseudo Random Numbers]]
   * [[Emission]]
   * [[Scattering]]
   * [[Opacity]]
