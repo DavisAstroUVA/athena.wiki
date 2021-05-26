@@ -4,7 +4,7 @@ The primary goal of the Monte Carlo module is to compute radiation transfer thro
 
 #### Transport
 
-Transport of photon samples through the grid are handled by the PhotonMover class.  One set of photon movers move photon samples through grids corresponding to specific coordinate systems. The CartesianMover and SphericalPolarMover are the two examples that operate in flat spacetime with Cartesian and spherical polar coordinates, respectively. A second GeneralMover integrates photons through any coordinate system for which the metric and connection coefficients are provide in the MCCoord class. 
+Transport of photon samples through the grid are handled by the PhotonMover class.  One set of photon movers transports photon samples through grids corresponding to specific coordinate systems. The CartesianMover and SphericalPolarMover are the two examples that operate in flat spacetime with Cartesian and spherical polar coordinates, respectively. A second GeneralMover integrates photons through any coordinate system for which the metric and connection coefficients are provide in the MCCoord class. 
 
 Each transport step proceeds by drawing a distance to the next matter interaction.  Photon samples are then moved to the next interaction point, possibly moving through many cells in the process.  At the end of this move scattering and absorption possibilities are evaluated.  If the photon sample survives, a new interaction length is drawn and this processes repeats until the photon sample is absorbed, destroyed or escapes the simulation domain. See [[Transport]] for further description of the process.
 
