@@ -17,7 +17,7 @@ A variety of command-line options have been implemented in Athena. The list of t
 * `-d <directory>` : specify a run dir (default = current dir)
 * `-n` : test an input file and quit
 * `-c` : show configuration and quit
-* `-m <nproc>` : output mesh structure and quit (see [[Static Mesh Refinement]])
+* `-m <nproc>` : output mesh structure and quit (see standard Athena++ documentation)
 * `-t hh:mm:ss` : set wall time limit for final output
 
 Note that not all of this functionality is currently supported with Monte Carlo.  For example, for the currently implemented post-processing mode, there is limited utility in restarts so it is not currently implemented.

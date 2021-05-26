@@ -37,7 +37,7 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
 * `<mesh>` (**mandatory**) : grid configuration
   * `nx1,nx2,nx3` (**mandatory**) : the number of cells in the x1, x2, x3 directions, respectively (`nx3=1` means 2D, `nx2=1` implies 1D)
   * `x1min,x1max`, etc. (**mandatory**) : positions of the minimum and maximum surfaces (i.e., the box size)
-  * `x1rat`, etc. (optional) : size ratio between neighboring cells in the given direction (see [[Coordinate Systems and Meshes]]). Choices:
+  * `x1rat`, etc. (optional) : size ratio between neighboring cells in the given direction (see standard Athena++ documentation). Choices:
     * `1.0` (*default*) : uniform coordinate spacing
     * `-1.0` : user-defined mesh generation function
     * `r`= positive Real  : size ratio fixed to `r`. Solver will raise a warning if `0.9 < r < 1.1` due to a possible loss in accuracy.

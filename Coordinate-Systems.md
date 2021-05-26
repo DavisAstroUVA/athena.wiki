@@ -4,6 +4,7 @@ Currently the following coordinate systems are compatible with Monte Carlo trans
 * Cylindrical coordinates (<var>r</var>, <var>&#981;</var>, <var>z</var>)
 * Spherical-polar coordinates (<var>r</var>, <var>&theta;</var>, <var>&#981;</var>)
 * Various general-relativistic coordinates:
+  * Minkowski
   * Boyer-Lindquist
   * Kerr-Schild
 

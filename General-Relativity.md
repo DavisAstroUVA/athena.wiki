@@ -1,0 +1,7 @@
+### General Relativistic Monte Carlo Transport
+
+General relativity is enabled for Monte Carlo with the `-g` option in configuration (see [[Configuring]]) as it is for MHD.  Most of the MHD general relativity functionality, however, is not used by the code.  Enabling general relativity provides access to Kerr-Schild and Minkowski coordinates. Athena++ does not currently support Boyer-Lindquist coordinates as one of its default options for spacetime coordinates for MHD.  Nevertheless, Boyer-Lindquist is frequently used for radiation transfer calculations around spinning black holes.  Hence it is implemented for Monte Carlo.  Currently, enabling Boyer-Lindquist coordinates requires specifying `--coord kerr-schild` at configuration and specifying `boyerlindquist` is the `<montecarlo>`.
+
+For Kerr-Schild or Boyer-Lindquist coordinates, the black hole mass and spin are specified in the `<coord>` block.  Schwarzschild coordinates are not directly implemented with Monte Carlo but can be obtained as a special case of Boyer-Lindquits with `a = 0` in `<coord>`.
+
+All aspects of general relativistic Monte Carlo transfer are implmented via the general mover class (see [[Transport]]).  Frame transformations and tetrads are derived using the metric, inverse metric, and connection arrays that are specified in the MCCoord class (see [[Coordinates]]).
