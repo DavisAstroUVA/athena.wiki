@@ -75,4 +75,5 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `stepsize` (optional) : stepsize for geodesic integration (default = 1.0e-3)
   * `varystep` (optional) : `true` step size scales to cell size, `false` step size is fixed (default = `false`)
   * `boyerlindquist` (optional) : `true` use Boyer-Lindquist in place of Kerr-Schild, `false` use Kerr-Schild (default = `false`).  (Implemented because Athena++ does not have Boyer-Lindquist for general relativistic hydro.)
+  * `abs_weight` (optional) : `true` implement absorption through weight reduction, `false` implement probabilistic absorption (default = `true`). See [[Radiation Transfer]] for further details.
 * `<problem>` (optional) : problem-specific parameters
