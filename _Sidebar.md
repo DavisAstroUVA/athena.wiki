@@ -21,5 +21,5 @@
   * [[Scattering]]
   * [[Opacity]]
   * [[Transport]]
-* [[Ray Tracint]]
+* [[Ray Tracing]]
 
