@@ -16,7 +16,6 @@
   * [[HDF5 Format]]
 * [[Using MPI]]
 * [[General Relativity]]
-  * [[Arbitrary Coordinates]]
 * [[Radiation Transfer]]
   * [[Scattering]]
   * [[Opacity]]

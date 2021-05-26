@@ -49,11 +49,11 @@ In addition to the general, mesh based outputs defined above, Athena++ supports 
 These use Athena++ block output structure described above but each have unique block parameters owing to the different types of information they encode.  As with standard Athena++ outputs, multiple outputs of each time can be specified.
 
 In post-processing mode photon samples are integrated until a requisite number (`nphot`) of photons have escaped, been absorbed, or otherwise destroyed.  For very large `nphot` this could mean that photons could run for many hours to days before completion.  Checkpointing of such runs can be accomplished by specifying the `cadence` parameter in the `<montecarlo>` block (see [[The-Input-File]]).  Currently a single `cadence` parameter is used for all requested Monte Carlo outputs.  For example `<output1>` has `file_type = spec` and `<job>/problem_id = MCtest`, specifying `nphot = 10000` and `cadence = 1000` will produce 10 output files named:
-'''
+```
    MCTest.out1.00000.spec
    ...
     MCTest.out1.00009.spec
-'''
+```
 Spectrum outputs are cumulative so that each file contains all photons run up until that point.  So generally only the last file needs to be retained.  In contrast, photon lists are **not cumulative** and each output must be added using the `joinlists.py` analysis tool (see [[Analysis Tools]]).
 
 #### Photon List
