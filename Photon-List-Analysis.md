@@ -38,5 +38,7 @@ This will generate a file `problem.out1.list` containing the full list. The `3` 
 ```
 Other optional arguments are described by running with the `--help` option.
 
-### Using Photon Lists
+#### Using Photon Lists
 Tools for reading, writing, and manipulating `PhotonList` outputs are contained in the `athena_mc_list.py` file in the `vis/python/montecarlo` directory.  For example, this module is called by `joinlists.py` to do reading and writing of the lists.  List are read and written via dictionaries. This file also defines a `photon` class that contains clearly labelled arrays and metadata for the photon lists.  An instance of the class is created by calling `photons(phlist)`, where `phlist` is a list returned by reading a `PhotonList` output file.
+
+One example is the generation of a `Spectrum` output from a `PhotonList` output that is described in [[Spectrum Analysis and Plotting]].  However, `PhotonLists` can also be used to generate a variety of outputs, particularly when user variables are included.  This can include images and escape time distributions.

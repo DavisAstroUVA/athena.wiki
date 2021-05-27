@@ -12,7 +12,7 @@ Data output in Athena++ is controlled by the `<output[n]>` blocks in the input f
 * `variable` (depends; mandatory, except for `.rst` and `.hst`): output variable (see below)
 * `dt` (mandatory) : time interval between outputs, not used for Monte Carlo post-processing
 
-Note that Monte Carlo runs support an additional, non-standard parameters
+Note that Monte Carlo runs support an additional, non-standard parameter:
 * `frame` (optional) : frame in which to evaluated Monte Carlo radiation variables. Choices:
   * `eulerian` (default) : compute moments in Eulerian frame
   * `comoving` : compute moments in comoving frame
@@ -52,7 +52,7 @@ In post-processing mode photon samples are integrated until a requisite number (
 ```
    MCTest.out1.00000.spec
    ...
-    MCTest.out1.00009.spec
+   MCTest.out1.00009.spec
 ```
 `Spectrum` outputs are cumulative so that each file contains all photons run up until that point.  So generally only the last file needs to be retained.  In contrast, photon lists are **not cumulative** and each output must be added using the `joinlists.py` analysis tool (see [[Photon List Analysis]]).
 
