@@ -10,7 +10,7 @@ Currently the following coordinate systems are compatible with Monte Carlo trans
 
 To select a coordinate system, configure the code with the `--coord [coord]` option.
 ```
-> python ./configure.py --prob sphtorus --coord spherical_polar
+> python ./configure.py --prob mc_sph_tran -mc --coord spherical_polar
 ```
 The names of coordinate systems are corresponding to the file names in `src/coordinates`, and are listed in the help message (use the `-h` option).
 
