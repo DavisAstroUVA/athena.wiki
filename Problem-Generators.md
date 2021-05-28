@@ -30,7 +30,7 @@ This function is called at the beginning of a simulation for allocating and init
 * Functions for prescribing any work done during photon transport
 
 #### `MonteCarloBlock::InitUserMonteCarloBlockData`
-This is similar to `MonteCarlo::InitUserMonteCarloData`, and is called at the beginning of a simulation for allocating and initializing local variables belonging to each MonteCarloBlock. This is mainly intended for  User MonteCarloBlock Data. This function is not for initializing the simulation setup, which should be done in `MeshBlock::ProblemGenerator`.
+This is similar to `MonteCarlo::InitUserMonteCarloData`, and is called at the beginning of a simulation for allocating and initializing local variables belonging to each MonteCarloBlock. This function is not for initializing the simulation setup, which should be done in `MeshBlock::ProblemGenerator` and `MonteCarloBlock::InitializePhoton`.
 
 #### `MeshBlock::ProblemGenerator`
 This function sets the initial conditions for the problem. For Monte Carlo runs, this primarily is used to set the gas density, velocity, and pressure (via momentum and total energy conserved quanities) so that these Mesh variables can be used to populate the corresponding arrays in the MonteCarloBlock which are the density and temperature (and velocities if boosts are enabled).
