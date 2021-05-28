@@ -55,14 +55,14 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `cadence` (optional) : checkpoint Monte Carlo outputs after completing this many photon samples (see [[Outputs]])
   * `emin` (depends) : specifies minimum energy of photons with freefree emission
   * `emax` (depends) : specifies maximum energy of photons with freefree emission
-  * `scattering` (**mandatory**) : specifies mechanism for photon scattering. Choices:
+  * `scattering` (**mandatory**) : specifies mechanism for photon scattering (see [[Scattering]]). Choices:
     * `none` : photons will not be scattered
     * `isotropic` : coherent isotropic scattering
     * `thomson` : electron scattering in coherent, non-relativistic Thomson limit
     * `compton` : electron scattering in incoherent, Compton limit
     * `resonance` : resonance line scattering
     * `user` : user scattering function will be provided in problem generator
-  * `absorption` (**mandatory**) : specifies absorption opacity, Choices:
+  * `absorption` (**mandatory**) : specifies absorption opacity (see [[Opacity]]), Choices:
     * `none` : photons will not be absorbed
     * `freefree` : free-free absorption
     * `user` : user abosrption function will be provided in problem generator
