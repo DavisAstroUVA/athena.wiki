@@ -53,9 +53,6 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `nphot` (**mandatory**) : total number of photon samples to be run
   * `iseed` (**mandatory**) : seed integer for pseudorandom numbers
   * `cadence` (optional) : checkpoint Monte Carlo outputs after completing this many photon samples (see [[Outputs]])
-  * `emission` (**mandatory**) : specifies mechanism for photon emission. Choices:
-    * `user` : emission will be specified in problem generator
-    * `freefree` : setup an array for relative weighting of emission in different cells
   * `emin` (depends) : specifies minimum energy of photons with freefree emission
   * `emax` (depends) : specifies maximum energy of photons with freefree emission
   * `scattering` (**mandatory**) : specifies mechanism for photon scattering. Choices:
@@ -69,6 +66,10 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
     * `none` : photons will not be absorbed
     * `freefree` : free-free absorption
     * `user` : user abosrption function will be provided in problem generator
+  * `emission` (optional) : specifies mechanism for photon emission (see [[Emission]]). Choices:
+    * `none` : (default) no emission array is created
+    * `user` : create emission array (initialization function must be provided in problem generator)
+    * `freefree` : emission array and initialize it so that cell values correspond to free-free emissivity
   * `polarized` (optional) : `true` polarized transfer and scattering, `false` unpolarized transfer and scattering (default = `false`)
   * `boosts` (optional) : `true` transform to comoving frame for matter interaction, `false` do not distinguish between comvoing and lab frames (default = `false`)
   * `raytrace` (optional) : `true` do not perform Monte Carlo sampling, `false` perform Monte Carlo sampling of scattering and absorption (default = `false`)
