@@ -69,8 +69,8 @@ A number of Python methods are available for analyzing `PhotonList` output files
 #### `Spectrum`
 Tabulates the counts or specific intensity from escaping photons samples as a function of energy, polar angle, and azimuthal angle.  `Spectrum` outputs are controlled by the following block parameters:
 * `ne` (**mandatory**) : number of photon bins
-* `emin` (optional) : minimum photon energy bin (in eV) (default =`emin` in `<montecarlo>` block)
-* `emax` (optional) : maximum photon energy bin (in eV) (default =`emax` in `<montecarlo>` block)
+* `emin` (**mandatory**) : minimum photon energy bin (in eV)
+* `emax` (**mandatory**) : maximum photon energy bin (in eV)
 * `ncth` (optional) : number of polar angles bins (default = `8`)
 * `cthmin` (optional) : minimum cos(theta) where theta is polar angle (default = `0`)
 * `cthmax` (optional) : maximum cos(theta) where theta is polar angle (default = `1`)
