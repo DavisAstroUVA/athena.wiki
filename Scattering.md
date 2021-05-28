@@ -27,7 +27,7 @@ An implementation of resonant line scattering is also provided.  Currently, the 
 Polarized scattering is not yet supported for resonance lines.
 
 #### User Defined Scattering
-If `scattering = user` in the `<montecarlo>` block, then the code will expect the user to prove two functions one to perform the scattering and a second to provide the scattering opacity.  These are enrolled in `MonteCarlo::InitUserMonteCarloData` by calling `MonteCarlo::EnrollUserScatteringFunction` and `MonteCarlo::EnrollUserOpacityFunction`.  For example assume one has declared two functions in the problem generator:
+If `scattering = user` in the `<montecarlo>` block, then the code will expect the user to providee two functions: one to perform the scattering and a second to provide the scattering opacity.  These are enrolled in `MonteCarlo::InitUserMonteCarloData` by calling `MonteCarlo::EnrollUserScatteringFunction` and `MonteCarlo::EnrollUserOpacityFunction`.  For example assume one has declared two functions in the problem generator:
 ```
 void MyScatteringFunction(MonteCarloBlock *pmcb, Photon *pphot);
 Real MyScatteringOpacity(MonteCarloBlock *pmcb, Photon *pphot);
