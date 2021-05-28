@@ -53,15 +53,15 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `nphot` (**mandatory**) : total number of photon samples to be run
   * `iseed` (**mandatory**) : seed integer for pseudorandom numbers
   * `cadence` (optional) : checkpoint Monte Carlo outputs after completing this many photon samples (see [[Outputs]])
-  * `scattering` (**mandatory**) : specifies mechanism for photon scattering (see [[Scattering]]). Choices:
-    * `none` : photons will not be scattered
+  * `scattering` (optional) : specifies mechanism for photon scattering (see [[Scattering]]). Choices:
+    * `none` (default) : photons will not be scattered
     * `isotropic` : coherent isotropic scattering
     * `thomson` : electron scattering in coherent, non-relativistic Thomson limit
     * `compton` : electron scattering in incoherent, Compton limit
     * `resonance` : resonance line scattering
     * `user` : user scattering function will be provided in problem generator
-  * `absorption` (**mandatory**) : specifies absorption opacity (see [[Opacity]]), Choices:
-    * `none` : photons will not be absorbed
+  * `absorption` (optional) : specifies absorption opacity (see [[Opacity]]), Choices:
+    * `none` (default) : photons will not be absorbed
     * `freefree` : free-free absorption
     * `user` : user abosrption function will be provided in problem generator
   * `emission` (optional) : specifies mechanism for photon emission (see [[Emission]]). Choices:
