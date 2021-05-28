@@ -16,4 +16,12 @@ Resonance line opacity is determined by setting the oscillator strength of the i
 Free-free absorption opacity is computed using the formulas presented in Rybicki & Lightman (1979), sec.5.3. Currently, the number densities  n<sub>e</sub>, n<sub>H</sub>, n<sub>He</sub> are calculated assuming completely ionized H and He, with 0.09 abundance of He to H by number and the gaunt factor is to 1.
 
 #### User Absorption Opacity
-This is not yet functional.
+If `absorption = user` in the `<montecarlo>` block, then the code will expect the user to provide a function for the absorption opacity.  This function is enrolled in `MonteCarlo::InitUserMonteCarloData` by calling `MonteCarlo::EnrollUserOpacityFunction`.  For example assume one has declared the following function in the problem generator:
+```
+Real MyAbsorptionOpacity(MonteCarloBlock *pmcb, Photon *pphot);
+```
+In `MonteCarlo::InitUserMonteCarloData` one calls
+```
+EnrollUserOpacityFunction(MyAbsorptionOpacity,true);
+```
+Note that `true` in the second argument of `EnrollUserOpacityFunction` sets the absorption opacity (rather than scattering opacity).  The function must take pointers to `MonteCarloBlock` and `Photon` as its arguments and must return `Real`.
