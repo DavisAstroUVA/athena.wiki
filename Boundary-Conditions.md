@@ -12,7 +12,7 @@ The Monte Carlo boundary condition flags must be specified in the input file.
 The following flags are available:
 * `reflecting` : reflect photon sample 
 * `periodic` : periodic boundary condition
-* `polar` : geometric boundary condition at the pole, available only for the x2-direction in 3D spherical-polar and similar coordinates (should not be called)
+* `polar` : geometric boundary condition at the pole, available only for the x2-direction in 3D spherical-polar and similar coordinates 
 * `escape` : photon sample escapes domain
 * `absorb` : photon sample is absorbed
 * `user` : user-defined boundary condition
