@@ -5,7 +5,7 @@ Photons samples are initialized in `MonteCarloBlock::InitializePhoton` function 
 The `emission.cpp` file provides functions for assisting with emission.  These include support for drawing photon sample energies from a blackbody and free-free emssivity distributions, as well as functions for distributing photons uniformly within simulation cells in Cartesian and spherical-polar geometries. There are also function for initializing the `emission` array, which computes the number of photons per unit time emitted by each cell within the `MonteCarloBlock`.  Currently only a free-free emission initialization function is provided, but the user has option to enroll their own function in the problem generator.
 
 #### No Emission
-The default assumption is `emission = none`. This does not mean that photons will not be emitted but rather that emission will be prescribed within the `MonteCarloBlock::InitializePhoton` function in the problem generator without reference to an `emission` `AthenaArray`, since it will not be created.
+The default assumption is `emission = none`. This does not mean that photons will not be emitted but rather that emission will be prescribed within the `MonteCarloBlock::InitializePhoton` function in the problem generator without reference to an `emission` array, since it will not be created.
 
 #### Free-Free Emission
 When `emission = freefree` is selected in the `<montecarlo>` block, and `AthenaArray` named `emission` is generated with the same geometry as the simulation Mesh.  The values for each cell correspond to the total number of photon samples per unit time generated within the cell.
