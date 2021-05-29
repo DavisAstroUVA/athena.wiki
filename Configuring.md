@@ -1,7 +1,7 @@
 ### Configuration Script
-The configuration script (configure.py in the code root directory) is written in Python. Python 2.7 or above is required to run it (older versions may work if the argparse module is included, but they not officially supported). The configuration script selects the source code and generates a Makefile according to specified options. In order to see the list of available options, within the code root directory use:
+The configuration script (configure.py in the code root directory) is written in Python. Python 2.7 or above is required to run it (older versions may work if the argparse module is included, but they not officially supported). The configuration script selects the source code and generates a Makefile according to specified options. Use of the Monte Carlo module requires configuring with the `-mc` option. In order to see the list of available options, within the code root directory use:
 
-    > python configure.py -mc
+    > python configure.py -h
 
 ### Options
 
