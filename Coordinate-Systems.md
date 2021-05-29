@@ -8,7 +8,7 @@ Currently the following coordinate systems are compatible with Monte Carlo trans
   * Boyer-Lindquist
   * Kerr-Schild
 
-To select a coordinate system, configure the code with the `--coord [coord]` option.
+To select a coordinate system, configure the code with the `--coord [coord]` option. For example:
 ```
 > python configure.py --prob mc_sph_tran -mc --coord spherical_polar
 ```
