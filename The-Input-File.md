@@ -3,16 +3,15 @@ Athena++ requires an input file containing runtime parameters. Usually this file
 
 Within the input file, parameters are grouped into named blocks, with the name of each block appearing on a single line within angle brackets, for example
 ```
-    <time>
-    cfl_number = 0.4       # The Courant, Friedrichs, & Lewy (CFL) Number
-    nlim       = -1        # cycle limit
-    tlim       = 1.0       # time limit
+<montecarlo>
+nphot = 10000       # Number of photon samples to be run
+iseed = 12345       # seed for random number generator
 ```
 Block names must always appear in angle brackets on a separate line (blank lines above and below the block names are not required, but can be used for clarity).
 
 Below each block name is a list of parameters, with syntax
 ```
-    parameter = value [# comments]
+parameter = value [# comments]
 ```
 White space after the parameter name, after the `=`, and before the `#` character is ignored. Everything after (and including) the `#` character is also ignored. Only one parameter value can appear per line. Comment lines (i.e. lines beginning with `#`) are allowed for documentation purposes. Both block names and parameter names are case sensitive.
 
@@ -30,10 +29,6 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `file_type` (**mandatory**) : file type (`vtk`, `hdf5`, `rst`, etc.; see [[Outputs]])
   * `dt` (depends) : output interval in computing time
   * `variable` (depends) : variable(s) to be output (see [[Outputs]])
-* `<time>` (**mandatory**) : the CFL number and limit of the simulation
-  * `cfl_number` (**mandatory**) : the Courant, Friedrichs, & Lewy (CFL) Number
-  * `nlim` (**mandatory**) : time step limit (-1 = infinity)
-  * `tlim` (**mandatory**) : time limit in computing time
 * `<mesh>` (**mandatory**) : grid configuration
   * `nx1,nx2,nx3` (**mandatory**) : the number of cells in the x1, x2, x3 directions, respectively (`nx3=1` means 2D, `nx2=1` implies 1D)
   * `x1min,x1max`, etc. (**mandatory**) : positions of the minimum and maximum surfaces (i.e., the box size)
