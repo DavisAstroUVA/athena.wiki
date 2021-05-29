@@ -93,7 +93,7 @@ Tabulates the counts or specific intensity from escaping photons samples as a fu
 * `x2max` (optional) : maximum x2 position which is tabulated
 * `x3min` (optional) : minimum x3 position which is tabulated
 * `x3max` (optional) : maximum x3 position which is tabulated
-* `cartesian_axis` (optional) : `true` compute direction angles relative to polar axis, `false` compute direction angles relative to surface normal (default = `false`). Only used with non-Cartesian coordinate systems
+* `polar_axis` (optional) : `true` compute direction angles relative to polar axis, `false` compute direction angles relative to surface normal (default = `false`). Only used with non-Cartesian coordinate systems
 
 `Spectrum` outputs are less versatile than `PhotonList` ouptputs as control parameters need to specified at the start of integration.  But, if one is confident that the optimal parameters are well understood, they still offer significant flexibility in choosing and binning samples while not requiring additional processing after the calculation has terminated. They also produce only a single file for each run (or checkpoint) which can be useful when running with a large number of MPI processes since each process writes its own `PhotonList` output file each checkpoint.
 
