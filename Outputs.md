@@ -46,7 +46,7 @@ In addition to the general, mesh based outputs defined above, Athena++ supports 
 * `spec` : spectrum -- created by binning photon samples in energy and angle
 * `traj` : trajectory list -- list of properties tabulated along photon integrations
 
-These use Athena++ block output structure described above but each have unique block parameters owing to the different types of information they encode.  As with standard Athena++ outputs, multiple outputs of each time can be specified.
+These use Athena++ block output structure described above but each have unique block parameters owing to the different types of information they encode.  As with standard Athena++ outputs, multiple outputs of each type can be specified.  For example, one could request two separate spectrum outputs to photons leaving the domain along different boundaries.
 
 In post-processing mode photon samples are integrated until a requisite number (`nphot`) of photons have escaped, been absorbed, or otherwise destroyed.  For very large `nphot` this could mean that photons could run for many hours to days before completion.  Checkpointing of such runs can be accomplished by specifying the `cadence` parameter in the `<montecarlo>` block (see [[The Input File]]).  Currently a single `cadence` parameter is used for all requested Monte Carlo outputs.  For example `<output1>` has `file_type = spec` and `<job>/problem_id = MCtest`, specifying `nphot = 10000` and `cadence = 1000` will produce 10 output files named:
 ```
