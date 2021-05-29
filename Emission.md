@@ -49,6 +49,6 @@ and then reading the variables in `InitUserMonteCarloData`:
   logemin = log(everg*pin->GetReal("problem", "emin"));
   logemax = log(everg*pin->GetReal("problem", "emax"));
 ```
-where it is assumed the energies will be provided in units of eV in the `<problem>` block.
+where it is assumed the energies will be provided in units of eV in the `<problem>` block. See `src/pgen/mctest.cpp` for an example.
 
 One could, in principle, sample free-free emissivity (by number) distribution over this fixed energy range, but we instead sample the photon energies uniformly in the log and then set the statistical weight to a smaller value to account for the relatively fewer photons emitted at higher energies.  The logic for this choice is that for many applications, one is principally interested in generating spectra with good signal to noise over a range energies and increasing the number of samples drawn at higher energies improves statistics in the spectra at higher energies.  The potential downside is that variables that are computed as integrals over the radiation field (e.g. the radiation energy density within cells) may have higher variance due to the disparate weights. Testing with an earlier version of the code demonstrated that the current implementation generally provides better results for `Spectrum` outputs while providing adequate estimates of cell averaged radiation variables.
