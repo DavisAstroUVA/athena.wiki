@@ -28,6 +28,7 @@ This function is called at the beginning of a simulation for allocating and init
 * Functions for initializing distributed photon emission arrays
 * Functions for computing gas temperature from (possibly dimensionless) hydro variables
 * Functions for prescribing any work done during photon transport
+* User defined opacity and scattering functions
 
 #### `MonteCarloBlock::InitUserMonteCarloBlockData`
 This is similar to `MonteCarlo::InitUserMonteCarloData`, and is called at the beginning of a simulation for allocating and initializing local variables belonging to each MonteCarloBlock. This function is not for initializing the simulation setup, which should be done in `MeshBlock::ProblemGenerator` and `MonteCarloBlock::InitializePhoton`.
