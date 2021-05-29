@@ -11,7 +11,7 @@ The default assumption is `emission = none`. This does not mean that photons wil
 When `emission = freefree` is selected in the `<montecarlo>` block, an `AthenaArray` named `emission` is allocated with the same geometry as the simulation `MeshBlock`.  The values for each cell correspond to the total number of photon samples per unit time generated within the cell.
 
 #### User Emission Array
-If the user would prefer another source of distributed emission, they can set `emission = user` in the `<montecarlo>` block.  This will ensure `AthenaArray emission` is created.  A function for initializing this array must then be provided in the problem generator and enrolled by calling the `MonteCarlo::EnrollUserEmissionInitialization` function in the `MonteCarlo::InitUserMonteCarloData` function.
+If the user would prefer another source of distributed emission, they can set `emission = user` in the `<montecarlo>` block.  This will ensure `AthenaArray emission` is allocated.  A function for initializing this array must then be provided in the problem generator and enrolled by calling the `MonteCarlo::EnrollUserEmissionInitialization` function in the `MonteCarlo::InitUserMonteCarloData` function.
 
 ### Using the `emission` array
 The `emission` array should return a statistical weight for the photon sample based on the zone in which it is initialized.  For the standard free-free emission implementation, this statstical weight is the number of photons emitted within the cell per unit time. It is, effectively, the emissivity divided by photon energy multiplied by the cell volume.
