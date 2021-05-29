@@ -17,7 +17,7 @@ White space after the parameter name, after the `=`, and before the `#` characte
 
 ### List of Input Blocks and Parameters
 
-The following is a list of the blocks and paramters used by the Monte Carlo module and any that are required for initialization whether or not they are relevant for the Monte Carlo module.  A more complete description of MHD (etc.) related features can befound in the standar Athena++ documentation
+The following is a list of the blocks and parameters used by the Monte Carlo module for steady state post processing.  A more complete description of MHD (etc.) related features can befound in the standard Athena++ documentation but time integration does not currently work when the `-mc` is used in configuration.
 
 * `<comment>` (optional) : for documentation purposes
   * `problem` (optional) : problem description
@@ -36,7 +36,6 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
     * `1.0` (*default*) : uniform coordinate spacing
     * `-1.0` : user-defined mesh generation function
     * `r`= positive Real  : size ratio fixed to `r`. Solver will raise a warning if `0.9 < r < 1.1` due to a possible loss in accuracy.
-  * `ix1_bc,ox1_bc`, etc. (**mandatory**) : fluid boundary conditions (see [[Boundary Conditions]])
   * `ix1_mc_bc,ox1_mc_bc`, etc. (**mandatory**) : Monte Carlo boundary conditions (see [[Boundary Conditions]])
 * `<hydro>` (**mandatory**) : parameters of hydrodynamics
   * `gamma` (**mandatory** for adiabatic EOS) : adiabatic index
