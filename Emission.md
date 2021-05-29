@@ -8,7 +8,7 @@ The `emission.cpp` file provides functions for assisting with emission.  These i
 The default assumption is `emission = none`. This does not mean that photons will not be emitted but rather that emission will be prescribed within the `MonteCarloBlock::InitializePhoton` function in the problem generator without reference to an `emission` array, since it will not be created.
 
 #### Free-Free Emission
-When `emission = freefree` is selected in the `<montecarlo>` block, and `AthenaArray` named `emission` is generated with the same geometry as the simulation Mesh.  The values for each cell correspond to the total number of photon samples per unit time generated within the cell.
+When `emission = freefree` is selected in the `<montecarlo>` block, an `AthenaArray` named `emission` is allocated with the same geometry as the simulation `MeshBlock`.  The values for each cell correspond to the total number of photon samples per unit time generated within the cell.
 
 #### User Emission Array
 If the user would prefer another source of distributed emission, they can set `emission = user` in the `<montecarlo>` block.  This will ensure `AthenaArray emission` is created.  A function for initializing this array must then be provided in the problem generator and enrolled by calling the `MonteCarlo::EnrollUserEmissionInitialization` function in the `MonteCarlo::InitUserMonteCarloData` function.
