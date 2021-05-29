@@ -31,6 +31,24 @@ For most applications we find it simplest to randomly select the initial simulat
 `photo` is a pointer to a `Photon` that has been passed to the function. The `pran->uniform` function returns a pseudorandom number between 0 and 1.
 
 #### Using `PhotonEmitFreeFree`
-If `emission == freefree` is selected, the `emission` array only provides the overall emission rate for initial cell.  In order to complete the initialization the `energy` and `weight` of the `Photon` one must call `PhotonEmitFreeFree`.  This function takes pointers to the `MonteCarloBlock` and `Photon` class as arguments, along with `Real` variables corresponding to the minimum and maximum energies from which to draw samples. These variables must be the natural logarithm of energies computed in units of ergs.
+If `emission == freefree` is selected, the `emission` array only provides the overall emission rate for initial cell.  In order to complete the initialization the `energy` and `weight` of the `Photon` one must call `PhotonEmitFreeFree`.  This function takes pointers to the `MonteCarloBlock` and `Photon` class as arguments, along with `Real` variables corresponding to the minimum and maximum energies from which to draw samples. These variables must be the natural logarithm of energies computed in units of ergs. An example would be:
+```
+  pphot->weight = emission(pphot->i3,pphot->i2,pphot->i1);
+  PhotonEmitFreeFree(this,pphot,logemin,logemax);
+```
+`this` is a pointer to the `MonteCarloBlock` in which the `Photon` pointed to by `pphot` is being initialized. The variables `logemin` and `logemax` can be set explicitly in the problem generator, but it is convenient to read them in from the problem block in the input file. This could be accomplished by adding an anonymous namespace to the problem generator:
+```
+namespace {
+  // Global variables
+  Real logemin, logemax;
+}
+```
+and then reading the variables in `InitUserMonteCarloData`:
+```
+  Real everg = 1.6021772e-12;
+  logemin = log(everg*pin->GetReal("problem", "emin"));
+  logemax = log(everg*pin->GetReal("problem", "emax"));
+```
+where it is assumed the energies will be provided in units of eV in the `<problem>` block.
 
 One could, in principle, sample free-free emissivity (by number) distribution over this fixed energy range, but we instead sample the photon energies uniformly in the log and then set the statistical weight to a smaller value to account for the relatively fewer photons emitted at higher energies.  The logic for this choice is that for many applications, one is principally interested in generating spectra with good signal to noise over a range energies and increasing the number of samples drawn at higher energies improves statistics in the spectra at higher energies.  The potential downside is that variables that are computed as integrals over the radiation field (e.g. the radiation energy density within cells) may have higher variance due to the disparate weights. Testing with an earlier version of the code demonstrated that the current implementation generally provides better results for `Spectrum` outputs while providing adequate estimates of cell averaged radiation variables.
