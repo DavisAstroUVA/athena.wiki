@@ -17,7 +17,7 @@ White space after the parameter name, after the `=`, and before the `#` characte
 
 ### List of Input Blocks and Parameters
 
-The following is a list of the blocks and parameters used by the Monte Carlo module for steady state post processing.  A more complete description of MHD (etc.) related features can befound in the standard Athena++ documentation but time integration does not currently work when the `-mc` is used in configuration.
+The following is a list of the blocks and parameters used by the Monte Carlo module for steady state post processing.  A more complete description of MHD (etc.) related features can befound in the standard Athena++ documentation but time integration does not currently work when the `-mc` is used to configure the code.
 
 * `<comment>` (optional) : for documentation purposes
   * `problem` (optional) : problem description
