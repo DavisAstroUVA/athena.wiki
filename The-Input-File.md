@@ -38,7 +38,6 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
     * `r`= positive Real  : size ratio fixed to `r`. Solver will raise a warning if `0.9 < r < 1.1` due to a possible loss in accuracy.
   * `ix1_bc,ox1_bc`, etc. (**mandatory**) : fluid boundary conditions (see [[Boundary Conditions]])
   * `ix1_mc_bc,ox1_mc_bc`, etc. (**mandatory**) : Monte Carlo boundary conditions (see [[Boundary Conditions]])
-  * `x1min,x1max,` etc. (mandatory) : positions of the refined regions
 * `<hydro>` (**mandatory**) : parameters of hydrodynamics
   * `gamma` (**mandatory** for adiabatic EOS) : adiabatic index
 * `<coord>` (depends) : parameters for GR coordinate system
