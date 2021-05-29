@@ -9,7 +9,7 @@ The Athena++ Monte Carlo module currently supports multiple types of scattering 
 
 Electron scattering options `thomson` and `compton` include both polarized and unpolarized options which are automatically set by the choice of `polarized` in the `<montecarlo>` block.  In addition to setting the scattering function, each scattering process has a corresponding opacity function that is also automatically set (see [[Opacity]]).  
 
-Note that isotropic scattering currently utilizes the same opacity function as Thomson scattering. This is because isotropic scattering is predominantly included for code comparison and testing purposes.
+Note that isotropic scattering currently utilizes the same opacity function as Thomson scattering. This is because isotropic scattering is predominantly included for code comparison and testing purposes.  The functions implementing different types of scattering are found in the `src/monte_carlo/scattering.cpp` file.
 
 #### Thomson Scattering
 In the non-relativistic limit, electron scattering is non-relativistic and coherent, meaning that the photon sample energy does not change before and after scattering (although it may change in the Eulerian frame if `boosts = true` is selected).  In the unpolarized case, scattering angle <var>&Theta;</var> is drawn with a probabiltiy proportional to 1+cos<sup>2</sup><var>&Theta;</var>.
