@@ -14,9 +14,9 @@ When `emission = freefree` is selected in the `<montecarlo>` block, an `AthenaAr
 If the user would prefer another source of distributed emission, they can set `emission = user` in the `<montecarlo>` block.  This will ensure `AthenaArray emission` is allocated.  A function for initializing this array must then be provided in the problem generator and enrolled by calling the `MonteCarlo::EnrollUserEmissionInitialization` function in `MonteCarlo::InitUserMonteCarloData`.
 
 ### Using the `emission` array
-The `emission` array should return a statistical weight for the photon sample based on the zone in which it is initialized.  For the standard free-free emission implementation, this statstical weight is the number of photons emitted within the cell per unit time. It is, effectively, the emissivity divided by photon energy multiplied by the cell volume.
+The `emission` array should return a value that can be used as a statistical weight for the initializing photon samples within that cell.  For the `InitializeEmissionFreeFree` the `emission` array is set to energy of photons emitted within the cell per unit time -- the angle integrated emissivity multiplied by the cell volume. Note that the *energy* of photons per unit time is set in `emission` in this case because it is used in conjunction with the `PhotonEmitFreeFree` function, which multiplies `weight` to convert it to a count per unit time.
 
-For most applications we find it simplest to randomly select the initial simulation cell and then give then set the photon statistical weight based on this array.  This could be accomplished by adding the following lines of code to `MonteCarloBlock::InitializePhoton`:
+For most applications we find it simplest to randomly select the initial simulation cell and then initialize `weight` based on this array.  This could be accomplished by adding the following lines of code to `MonteCarloBlock::InitializePhoton`:
 ```
   Real nx1 = static_cast<Real>(ie-is+1);
   Real nx2 = static_cast<Real>(je-js+1);
@@ -26,6 +26,11 @@ For most applications we find it simplest to randomly select the initial simulat
   pphot->i2 = static_cast<int>(pran->uniform()*nx2)+js;
   pphot->i3 = static_cast<int>(pran->uniform()*nx3)+ks;
 
-  pphot->eweight = emission(pphot->i3,pphot->i2,pphot->i1);
+  pphot->weight = emission(pphot->i3,pphot->i2,pphot->i1);
 ```
-The `pran->uniform` function returns a pseudorandom number between 0 and 1.
+`photo` is a pointer to a `Photon` that has been passed to the function. The `pran->uniform` function returns a pseudorandom number between 0 and 1.
+
+#### Using `PhotonEmitFreeFree`
+If `emission == freefree` is selected, the `emission` array only provides the overall emission rate for initial cell.  In order to complete the initialization the `energy` and `weight` of the `Photon` one must call `PhotonEmitFreeFree`.  This function takes pointers to the `MonteCarloBlock` and `Photon` class as arguments, along with `Real` variables corresponding to the minimum and maximum energies from which to draw samples. These variables must be the natural logarithm of energies computed in units of ergs.
+
+One could, in principle, sample free-free emissivity (by number) distribution over this fixed energy range, but we instead sample the photon energies uniformly in the log and then set the statistical weight to a smaller value to account for the relatively fewer photons emitted at higher energies.  The logic for this choice is that for many applications, one is principally interested in generating spectra with good signal to noise over a range energies and increasing the number of samples drawn at higher energies improves statistics in the spectra at higher energies.  The potential downside is that variables that are computed as integrals over the radiation field (e.g. the radiation energy density within cells) may have higher variance due to the disparate weights. Testing with an earlier version of the code demonstrated that the current implementation generally provides better results for `Spectrum` outputs while providing adequate estimates of cell averaged radiation variables.
