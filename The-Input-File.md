@@ -75,4 +75,5 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `varystep` (optional) : `true` step size scales to cell size, `false` step size is fixed (default = `false`)
   * `boyerlindquist` (optional) : `true` use Boyer-Lindquist in place of Kerr-Schild, `false` use Kerr-Schild (default = `false`).  (Implemented because Athena++ does not have Boyer-Lindquist for general relativistic hydro.)
   * `abs_weight` (optional) : `true` implement absorption through weight reduction, `false` implement probabilistic absorption (default = `true`). See [[Radiation Transfer]] for further details.
+  * `minweight` (optional) : Minimum weight below which a photon sample is absorbed if `abs_weight = true` (default = `1.e-10`)
 * `<problem>` (optional) : problem-specific parameters
