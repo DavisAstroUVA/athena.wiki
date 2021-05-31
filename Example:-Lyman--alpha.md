@@ -89,5 +89,47 @@ These are the parameters controlling the run. `x0 = 0.` means the photon sample 
 #### Running the Code
 Now we can run the code with our modified problem generator. In this case we run with MPI using 11 processes (1 director and 10 workers):
 ```
-> mpirun -np 11 "path_to_athena"/bin/athena -i athinput.sphere_lya
+> mpirun -np 11 athena -i athinput.sphere_lya
 ```
+This (of course) assumes that the `athena` binary has been copied to the current directory or is in the path.  This should print some diagnostic output to the screen, including the wall clock time of the calculation and (currently) information about the number of escaping and absorbed photons, and the total number of scatterings.
+
+In this case ten `PhotonList` output files should produced -- one for each worker process:
+```
+sphlya.out1.proc10.00000.list
+sphlya.out1.proc1.00000.list
+sphlya.out1.proc2.00000.list
+sphlya.out1.proc3.00000.list
+sphlya.out1.proc4.00000.list
+sphlya.out1.proc5.00000.list
+sphlya.out1.proc6.00000.list
+sphlya.out1.proc7.00000.list
+sphlya.out1.proc8.00000.list
+sphlya.out1.proc9.00000.list
+```
+
+#### Using the Output
+We first join the individual `PhotonList` output files into a single file:
+```
+> python joinlists.py sphlya.out1 11 0 0 -rm
+```
+`joinlists.py` can be found in the `vis/python/montecarlo` directory.  This deletes the original files and produces a single file named `sphlya.out3.list`. Now we want to use this list to make a `Spectrum`.  There are standard Python scripts for doing this in `vis/python/montecarlo` but these are (currently) calibrated towards continuum spectra.  To make a spectrum that will have units of Doppler widths on the horizontal axis, we use special purpose scripts found in vis/python/montecarlo/problem_specific/sphere_lya`:
+```
+> python make_lyaspec.py sphlya.out1.list 64 1.e4 10.
+```
+This generates a `Spectrum` file named `sphlya.out1.spec`.  The first three parameters are the input photon list file name, the number of spectral bins, and the temperature of the sphere, respectively.  The last parameter specifics that the bins should extend from `-10` to `10` Doppler widths. Finally, we plot the spectrum using
+```
+python plot_lya.py sphlya.out1.spec --imu=0
+
+```
+This produces an output file named `sphlya.out1.pdf` by default.  The default is linear in intensity but other option can be specified and can be seen by examine the script or running with the `--help` option.
+
+We can also use the `PhotonList` to make a plot of the escape time distribution.  This requires running
+```
+> python make_escape_time.py sphlya.out1.list 64 0. 1.e13
+```
+This bins the photons according to their escape time, with bins extending from 0 to 10<sup>13</sup> seconds. it produces an output file named `sphlya.out1.tdist` which is just a three column ascii file.  This can be plotted with
+``` 
+> python plot_time.py sphlya.out1.tdist 
+```
+
+#### Understanding the Problem Generator
