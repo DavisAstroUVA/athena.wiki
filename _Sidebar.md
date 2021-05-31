@@ -26,6 +26,6 @@
 
 **Getting Started**
 
-* [[Example Calculation: Lyman  alpha]]
+* [[Example: Lyman  alpha]]
 
 **Programmer Guide**
