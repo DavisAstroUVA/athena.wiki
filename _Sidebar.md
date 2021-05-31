@@ -23,6 +23,9 @@
   * [[Opacity]]
   * [[Transport]]
 * [[Ray Tracing]]
+
+** Getting Started **
+
 * [[Example Calculation: Lyman  alpha]]
 
 **Programmer Guide**
