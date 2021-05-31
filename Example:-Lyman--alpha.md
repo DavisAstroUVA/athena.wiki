@@ -1,5 +1,5 @@
 ### Lyman <var>&alpha;</var> Transfer in Isothermal Sphere
-Here we present Lyman <var>&alpha;</var> transfer through a uniform sphere as example of how to run the code and plot the output.  An input file can be found in the Athena++ distribution at `inputs/mc/athinput.sphere_lya`. 
+Here we present Lyman <var>&alpha;</var> transfer through a uniform isothermal sphere as example of how to run the code and plot the output.  An input file can be found in the Athena++ distribution at `inputs/mc/athinput.sphere_lya`. 
 
 #### Configuring and Compiling
 At the top we find the configuration instructions:
@@ -15,7 +15,7 @@ Note that these are the minimum requirements, but it is often useful to compile 
 > make clean
 > make all
 ```
-This produces the `bin/athena` file.  In order for this two work, we need to make sure the MPI libraries are in out current path, so one may need to call `module load mpi` or some equivalent depending on your system.  
+This produces the `bin/athena` file.  In order for this two work, we need to make sure the MPI libraries are in out current path, so one may need to call `module load mpi` or some equivalent depending on your system. Note that we do note set `--coord=spherical_polar` when configuring. In principle, the problem could be designed for spherical polar coordinates but we have instead chosen to configure the test problem do the run in Cartesian coordinates and terminate integration when the photon has crossed a radius. This means that we will have to provide a user defined function check the total displacement from the origin every time the photon sample has moved.  The advantage of this choices is that integration in Cartesian is faster and we do not need to worry about initializing the photon samples just off the origin to avoid dealing with the coordinate singularity at the origin.
 
 #### Understanding and Modifying the Input File
 Now we copy the input file to our running directory, but we may want to make some changes to the run.  Lets look at the relevant blocks.
@@ -36,4 +36,49 @@ nuser     = 1
 ```
 The only output requested is a `PhotonList`.  We could request a spectrum, but (currently) the `Spectrum` output is designed primarily with continuum spectra in mind.  In principle, we could request linear binning and choose our energy range to bracket the rest energy of the Lyman <var>&alpha;</var> but given the current capabilities, it is easier to generate a list and use a specialized Python script to generate a spectrum.
 
-The `PhotonList` is also useful for producing other plots.  For this test, we are also interested in the escape time distribution of Lyman <var>&alpha;</var> photons from the sphere, so we will specify a user variable for that purpose.  User variables must be specified and initialized in the problem generator, as discussed below.  For the moment, we just know that we want a user variable corresponding to the photon time of escape so we request one user variable for our `PhotonList` output.
+The `PhotonList` is also useful for producing other plots.  For this test, we are also interested in the escape time distribution of Lyman <var>&alpha;</var> photons from the sphere, so we will specify a user variable for that purpose.  User variables must be specified and initialized in the problem generator, as discussed below.  For the moment, we just know that we want a user variable corresponding to the photon time of escape so we retain `user = 1` in our `PhotonList` output.
+
+Next the `<mesh>' block:
+```
+<mesh>
+nx1        = 1         # Number of zones in X1-direction
+x1min      = -5.0e11   # minimum value of X1
+x1max      = 5.0e11    # maximum value of X1
+ix1_mc_bc  = absorb    # inner-X1 boundary flag
+ox1_mc_bc  = absorb    # outer-X1 boundary flag
+nx2        = 1         # Number of zones in X2-direction
+x2min      = -5.0e11   # minimum value of X2
+x2max      = 5.0e11    # maximum value of X2
+ix2_mc_bc  = absorb    # inner-X2 boundary flag
+ox2_mc_bc  = absorb    # outer-X2 boundary flag
+nx3        = 1         # Number of zones in X3-direction
+x3min      = -5.0e11   # minimum value of X3
+x3max      = 5.0e11    # maximum value of X3
+ix3_mc_bc  = absorb    # inner-X3 boundary flag
+ox3_mc_bc  = absorb    # outer-X3 boundary flag
+```
+Many of these choices are somewhat arbitrary.  The key is that the boundaries must be chosen so that the faces of the cell containing the origin encapsulates a sphere with the radius designated in the `<problem>` block.  Since we set `radius = 1e10` the default values are fine.
+
+Next the `<hydro>` block:
+```
+<hydro>
+gamma = 1.666666666666667 # gamma = C_p/C_v
+```
+This is primarily required for hydro runs but this requirement is retained for Monte Carlo because `gamma` is assumed to be initialized in the default scheme for computing the gas temperature.  Any non-zero value should suffice.
+
+Next the `<montecarlo>` block:
+```
+<montecarlo>
+nphot     = 1000
+iseed     = 121501
+scattering = resonance
+polarized = false
+```
+This is a relatively low amount of photons, in part because the default optical depth is a large number and each photon sample is computationally expensive.  To obtain a tractable calculation, we will lower this optical depth and increase this number, setting `nphot = 10000`.  Note that since we have not set `cadence`, there will be no checkpointing and output files will only be written when the entire calculation completes.  `iseed` can be set to any integer. If one wants to produce independent realizations of the problem `iseed` must be changed between successive runs. Setting `scattering = resonance` ensure that Lyman <var>&alpha;</var> scattering will be performed as that is the default (currently only) choice for resonance scattering.  The choice `polarized = false` is not necessary because this is the default, but not doing any harm, either.  All other variables are set to defaults (see [[The Input File]]).
+```
+<problem>
+temp     = 1.0e4       # isothermal temperature
+tau      = 1.0e6     # line center optical depth
+radius   = 1.e11
+x0 = 0.
+``
