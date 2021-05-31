@@ -24,7 +24,7 @@
   * [[Transport]]
 * [[Ray Tracing]]
 
-** Getting Started **
+**Getting Started**
 
 * [[Example Calculation: Lyman  alpha]]
 
