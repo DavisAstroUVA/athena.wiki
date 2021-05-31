@@ -11,7 +11,7 @@ Problem generators stored in `src/pgen` contain problem-specific functions and v
 * User-defined Photon initialization
 * etc...
 
-It is probably necessary to read the Programmer Guide in order to understand the data structures in Athena++ well enough to write a new problem generator. The existing files in the `/src/prob` directory can be used as starting templates. In this section, we briefly explain the structure of problem generators.
+It is probably helpful to read the standard Athena++ Programmer Guide in order to understand the data structures in Athena++ well enough to write a new problem generator. The existing files in the `/src/prob` directory can be used as starting templates. In this section, we briefly explain the parts of the problem generators relevant for Monte Carlo runs.
 
 The following interfaces (and any other functions needed) can be defined in a problem generator file pertaining to Monte Carlo transfer:
 * `void MeshBlock::ProblemGenerator(ParameterInput *pin)`
@@ -27,9 +27,11 @@ This function is called at the beginning of a simulation for allocating and init
 * Monte Carlo Boundary conditions (see [[Boundary Conditions]])
 * Functions for initializing distributed photon emission arrays
 * Functions for computing gas temperature from (possibly dimensionless) hydro variables
+* Functions for prescribing any work done during photon transport
+* User defined opacity and scattering functions
 
 #### `MonteCarloBlock::InitUserMonteCarloBlockData`
-This is similar to `MonteCarlo::InitUserMonteCarloData`, and is called at the beginning of a simulation for allocating and initializing local variables belonging to each MonteCarloBlock. This is mainly intended for  User MonteCarloBlock Data. This function is not for initializing the simulation setup, which should be done in `MeshBlock::ProblemGenerator`. User work in move is currently enrolled here.
+This is similar to `MonteCarlo::InitUserMonteCarloData`, and is called at the beginning of a simulation for allocating and initializing local variables belonging to each MonteCarloBlock. This function is not for initializing the simulation setup, which should be done in `MeshBlock::ProblemGenerator` and `MonteCarloBlock::InitializePhoton`.
 
 #### `MeshBlock::ProblemGenerator`
 This function sets the initial conditions for the problem. For Monte Carlo runs, this primarily is used to set the gas density, velocity, and pressure (via momentum and total energy conserved quanities) so that these Mesh variables can be used to populate the corresponding arrays in the MonteCarloBlock which are the density and temperature (and velocities if boosts are enabled).

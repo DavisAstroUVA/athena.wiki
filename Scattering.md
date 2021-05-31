@@ -9,7 +9,7 @@ The Athena++ Monte Carlo module currently supports multiple types of scattering 
 
 Electron scattering options `thomson` and `compton` include both polarized and unpolarized options which are automatically set by the choice of `polarized` in the `<montecarlo>` block.  In addition to setting the scattering function, each scattering process has a corresponding opacity function that is also automatically set (see [[Opacity]]).  
 
-Note that isotropic scattering currently utilizes the same opacity function as Thomson scattering. This is because isotropic scattering is predominantly included for code comparison and testing purposes.
+Note that isotropic scattering currently utilizes the same opacity function as Thomson scattering. This is because isotropic scattering is predominantly included for code comparison and testing purposes.  The functions implementing different types of scattering are found in the `src/monte_carlo/scattering.cpp` file while function implementing scattering opacity functions are found in `src/monte_carlo/opacity.cpp`.
 
 #### Thomson Scattering
 In the non-relativistic limit, electron scattering is non-relativistic and coherent, meaning that the photon sample energy does not change before and after scattering (although it may change in the Eulerian frame if `boosts = true` is selected).  In the unpolarized case, scattering angle <var>&Theta;</var> is drawn with a probabiltiy proportional to 1+cos<sup>2</sup><var>&Theta;</var>.
@@ -27,4 +27,14 @@ An implementation of resonant line scattering is also provided.  Currently, the 
 Polarized scattering is not yet supported for resonance lines.
 
 #### User Defined Scattering
-This functionality is not yet implemented.
+If `scattering = user` in the `<montecarlo>` block, then the code will expect the user to providee two functions: one to perform the scattering and a second to provide the scattering opacity.  These are enrolled in `MonteCarlo::InitUserMonteCarloData` by calling `MonteCarlo::EnrollUserScatteringFunction` and `MonteCarlo::EnrollUserOpacityFunction`.  For example assume one has declared two functions in the problem generator:
+```
+void MyScatteringFunction(MonteCarloBlock *pmcb, Photon *pphot);
+Real MyScatteringOpacity(MonteCarloBlock *pmcb, Photon *pphot);
+```
+In `MonteCarlo::InitUserMonteCarloData` one calls
+```
+EnrollUserScatteringFunction(MyScatteringFunction);
+EnrollUserOpacityFunction(MyScatteringOpacity,false);
+```
+Note that `false` in the second argument of `EnrollUserOpacityFunction` sets the scattering opacity (rather than absorption opacity).  Both functions must take pointers to `MonteCarloBlock` and `Photon` as their arguments.  The scattering function must return `void` and the opacity function must return `Real`.

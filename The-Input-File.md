@@ -3,22 +3,21 @@ Athena++ requires an input file containing runtime parameters. Usually this file
 
 Within the input file, parameters are grouped into named blocks, with the name of each block appearing on a single line within angle brackets, for example
 ```
-    <time>
-    cfl_number = 0.4       # The Courant, Friedrichs, & Lewy (CFL) Number
-    nlim       = -1        # cycle limit
-    tlim       = 1.0       # time limit
+<montecarlo>
+nphot = 10000       # Number of photon samples to be run
+iseed = 12345       # seed for random number generator
 ```
 Block names must always appear in angle brackets on a separate line (blank lines above and below the block names are not required, but can be used for clarity).
 
 Below each block name is a list of parameters, with syntax
 ```
-    parameter = value [# comments]
+parameter = value [# comments]
 ```
 White space after the parameter name, after the `=`, and before the `#` character is ignored. Everything after (and including) the `#` character is also ignored. Only one parameter value can appear per line. Comment lines (i.e. lines beginning with `#`) are allowed for documentation purposes. Both block names and parameter names are case sensitive.
 
 ### List of Input Blocks and Parameters
 
-The following is a list of the blocks and paramters used by the Monte Carlo module and any that are required for initialization whether or not they are relevant for the Monte Carlo module.  A more complete description of MHD (etc.) related features can befound in the standar Athena++ documentation
+The following is a list of the blocks and parameters used by the Monte Carlo module for steady state post processing.  A more complete description of MHD (etc.) related features can befound in the standard Athena++ documentation but time integration does not currently work when the `-mc` is used to configure the code.
 
 * `<comment>` (optional) : for documentation purposes
   * `problem` (optional) : problem description
@@ -30,10 +29,6 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `file_type` (**mandatory**) : file type (`vtk`, `hdf5`, `rst`, etc.; see [[Outputs]])
   * `dt` (depends) : output interval in computing time
   * `variable` (depends) : variable(s) to be output (see [[Outputs]])
-* `<time>` (**mandatory**) : the CFL number and limit of the simulation
-  * `cfl_number` (**mandatory**) : the Courant, Friedrichs, & Lewy (CFL) Number
-  * `nlim` (**mandatory**) : time step limit (-1 = infinity)
-  * `tlim` (**mandatory**) : time limit in computing time
 * `<mesh>` (**mandatory**) : grid configuration
   * `nx1,nx2,nx3` (**mandatory**) : the number of cells in the x1, x2, x3 directions, respectively (`nx3=1` means 2D, `nx2=1` implies 1D)
   * `x1min,x1max`, etc. (**mandatory**) : positions of the minimum and maximum surfaces (i.e., the box size)
@@ -41,9 +36,7 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
     * `1.0` (*default*) : uniform coordinate spacing
     * `-1.0` : user-defined mesh generation function
     * `r`= positive Real  : size ratio fixed to `r`. Solver will raise a warning if `0.9 < r < 1.1` due to a possible loss in accuracy.
-  * `ix1_bc,ox1_bc`, etc. (**mandatory**) : fluid boundary conditions (see [[Boundary Conditions]])
   * `ix1_mc_bc,ox1_mc_bc`, etc. (**mandatory**) : Monte Carlo boundary conditions (see [[Boundary Conditions]])
-  * `x1min,x1max,` etc. (mandatory) : positions of the refined regions
 * `<hydro>` (**mandatory**) : parameters of hydrodynamics
   * `gamma` (**mandatory** for adiabatic EOS) : adiabatic index
 * `<coord>` (depends) : parameters for GR coordinate system
@@ -53,22 +46,21 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `nphot` (**mandatory**) : total number of photon samples to be run
   * `iseed` (**mandatory**) : seed integer for pseudorandom numbers
   * `cadence` (optional) : checkpoint Monte Carlo outputs after completing this many photon samples (see [[Outputs]])
-  * `emission` (**mandatory**) : specifies mechanism for photon emission. Choices:
-    * `user` : emission will be specified in problem generator
-    * `freefree` : setup an array for relative weighting of emission in different cells
-  * `emin` (depends) : specifies minimum energy of photons with freefree emission
-  * `emax` (depends) : specifies maximum energy of photons with freefree emission
-  * `scattering` (**mandatory**) : specifies mechanism for photon scattering. Choices:
-    * `none` : photons will not be scattered
+  * `scattering` (optional) : specifies mechanism for photon scattering (see [[Scattering]]). Choices:
+    * `none` (default) : photons will not be scattered
     * `isotropic` : coherent isotropic scattering
     * `thomson` : electron scattering in coherent, non-relativistic Thomson limit
     * `compton` : electron scattering in incoherent, Compton limit
     * `resonance` : resonance line scattering
     * `user` : user scattering function will be provided in problem generator
-  * `absorption` (**mandatory**) : specifies absorption opacity, Choices:
-    * `none` : photons will not be absorbed
+  * `absorption` (optional) : specifies absorption opacity (see [[Opacity]]), Choices:
+    * `none` (default) : photons will not be absorbed
     * `freefree` : free-free absorption
     * `user` : user abosrption function will be provided in problem generator
+  * `emission` (optional) : specifies mechanism for photon emission (see [[Emission]]). Choices:
+    * `none` : (default) no emission array is created
+    * `user` : create emission array (initialization function must be provided in problem generator)
+    * `freefree` : emission array and initialize it so that cell values correspond to free-free emissivity
   * `polarized` (optional) : `true` polarized transfer and scattering, `false` unpolarized transfer and scattering (default = `false`)
   * `boosts` (optional) : `true` transform to comoving frame for matter interaction, `false` do not distinguish between comvoing and lab frames (default = `false`)
   * `raytrace` (optional) : `true` do not perform Monte Carlo sampling, `false` perform Monte Carlo sampling of scattering and absorption (default = `false`)
@@ -76,4 +68,5 @@ The following is a list of the blocks and paramters used by the Monte Carlo modu
   * `varystep` (optional) : `true` step size scales to cell size, `false` step size is fixed (default = `false`)
   * `boyerlindquist` (optional) : `true` use Boyer-Lindquist in place of Kerr-Schild, `false` use Kerr-Schild (default = `false`).  (Implemented because Athena++ does not have Boyer-Lindquist for general relativistic hydro.)
   * `abs_weight` (optional) : `true` implement absorption through weight reduction, `false` implement probabilistic absorption (default = `true`). See [[Radiation Transfer]] for further details.
+  * `minweight` (optional) : Minimum weight below which a photon sample is absorbed if `abs_weight = true` (default = `1.e-10`)
 * `<problem>` (optional) : problem-specific parameters
