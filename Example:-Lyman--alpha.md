@@ -85,3 +85,9 @@ radius   = 1.e11   # radius of sphere
 x0 = 0.            # initial energy in Doppler units
 ```
 These are the parameters controlling the run. `x0 = 0.` means the photon sample will be initialized with an energy (frequency) corresponding to line center, `temp = 1.e4` will set the temperature to 10<sup>4</sup>K, `radius = 1.e11` sets the radius of the sphere to 10<sup>11</sup>cm, and `tau = 1.e6` sets the line center optical depth to 10<sup>6</sup>.  Since we have upped the number of photons, it is probably pertinent to reduce `tau` so that we have a quick run.  Let's try `tau = 1.e4`.
+
+#### Running the Code
+Now we can run the code with our modified problem generator. In this case we run with MPI using 11 processes (1 director and 10 workers):
+```
+> mpirun -np 11 "path_to_athena"/bin/athena -i athinput.sphere_lya
+```
