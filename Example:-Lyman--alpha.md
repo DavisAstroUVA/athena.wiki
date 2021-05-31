@@ -57,7 +57,7 @@ x3max      = 5.0e11    # maximum value of X3
 ix3_mc_bc  = absorb    # inner-X3 boundary flag
 ox3_mc_bc  = absorb    # outer-X3 boundary flag
 ```
-Many of these choices are somewhat arbitrary.  The key is that the boundaries must be chosen so that the faces of the cell containing the origin encapsulates a sphere with the radius designated in the `<problem>` block.  Since we set `radius = 1e10` the default values are fine.
+Many of these choices are somewhat arbitrary.  The key is that the boundaries must be chosen so that the faces of the cell containing the origin encapsulates a sphere with the radius designated in the `<problem>` block.  Since we set `radius = 1e11` the default values are fine.
 
 Next the `<hydro>` block:
 ```
@@ -69,16 +69,19 @@ This is primarily required for hydro runs but this requirement is retained for M
 Next the `<montecarlo>` block:
 ```
 <montecarlo>
-nphot     = 1000
-iseed     = 121501
-scattering = resonance
-polarized = false
+nphot     = 1000        # number of photon samples
+iseed     = 121501      # pseudorandom number seed
+scattering = resonance  # scattering method
+polarized = false       # polarization flag
 ```
 This is a relatively low amount of photons, in part because the default optical depth is a large number and each photon sample is computationally expensive.  To obtain a tractable calculation, we will lower this optical depth and increase this number, setting `nphot = 10000`.  Note that since we have not set `cadence`, there will be no checkpointing and output files will only be written when the entire calculation completes.  `iseed` can be set to any integer. If one wants to produce independent realizations of the problem `iseed` must be changed between successive runs. Setting `scattering = resonance` ensure that Lyman <var>&alpha;</var> scattering will be performed as that is the default (currently only) choice for resonance scattering.  The choice `polarized = false` is not necessary because this is the default, but not doing any harm, either.  All other variables are set to defaults (see [[The Input File]]).
+
+Finally, the `<problem>` block:
 ```
 <problem>
-temp     = 1.0e4       # isothermal temperature
-tau      = 1.0e6     # line center optical depth
-radius   = 1.e11
-x0 = 0.
-``
+temp     = 1.e4    # isothermal temperature
+tau      = 1.e6    # line center optical depth
+radius   = 1.e11   # radius of sphere
+x0 = 0.            # initial energy in Doppler units
+```
+These are the parameters controlling the run. `x0 = 0.` means the photon sample will be initialized with an energy (frequency) corresponding to line center, `temp = 1.e4` will set the temperature to 10<sup>4</sup>K, `radius = 1.e11` sets the radius of the sphere to 10<sup>11</sup>cm, and `tau = 1.e6` sets the line center optical depth to 10<sup>6</sup>.  Since we have upped the number of photons, it is probably pertinent to reduce `tau` so that we have a quick run.  Let's try `tau = 1.e4`.
