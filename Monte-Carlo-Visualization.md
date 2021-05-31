@@ -1,3 +1,7 @@
-This is a stub.
+### Visualization Tools for Cell Averaged Outputs of variables
+Cell averaged Monte Carlo radiation variables can be written using the standard Athena++ output formats.  Most commonly this will be VTK and HDF5 files.  The standard Athena++ wiki page provides as list of tools for reading and plotting these files.  These can be read with commonly used visualization tool such as VisIt or can be read into Python using the `athena_read.py` file found in `athena/vis/python`.
+
+For Monte Carlo specific variables, the file `plot_spherical.py` and `plot_spherical_function.py` are found in `athena/vis/python/montecarlo`, and are useful for plotting data on spherical-polar grids.  Note that `plot_spherical.py` in `athena/vis/python/montecarlo` differs slightly from the file with the same name found in `athena/vis/python`.  Since Monte Carlo runs are generally output in cgs variables while RMHD simulations are performed in dimensionless code variables, it is useful to be able rescale both the radius and units to be plotted to compare with RMHD variables.  `athena/vis/python/montecarlo/plot_spherical.py` provides two additional optional parameters `--rnorm` and `--vnorm` for this purpose.  `plot_spherical.py` plots a single variable but one is often interested in plotting functions of variables. `plot_spherical_function.py` provides an easy interface for this.  Rather than providing a specific variable, one provides a flag corresponding to a function to be plotted.  The file already contains several example functions and it easy to add new functions following the format provided in the file.
+
 
 
