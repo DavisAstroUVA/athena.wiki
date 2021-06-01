@@ -31,12 +31,10 @@ Next the `<output>` block(s):
 ```
 <output1>
 file_type = phlist
-relativistic = true
-nuser     = 1
 ```
 The only output requested is a `PhotonList`.  We could request a spectrum, but (currently) the `Spectrum` output is designed primarily with continuum spectra in mind.  In principle, we could request linear binning and choose our energy range to bracket the rest energy of the Lyman <var>&alpha;</var> but given the current capabilities, it is easier to generate a list and use a specialized Python script to generate a spectrum.
 
-The `PhotonList` is also useful for producing other plots.  For this test, we are also interested in the escape time distribution of Lyman <var>&alpha;</var> photons from the sphere, so we will specify a user variable for that purpose.  User variables must be specified and initialized in the problem generator, as discussed below.  For the moment, we just know that we want a user variable corresponding to the photon time of escape so we retain `user = 1` in our `PhotonList` output.
+The `PhotonList` is also useful for producing other plots.  For this test, we are also interested in the escape time distribution of Lyman <var>&alpha;</var> photons from the sphere, which can be constructed from the time variable in the `PhotonList`
 
 Next the `<mesh>' block:
 ```
@@ -125,11 +123,12 @@ This produces an output file named `sphlya.out1.pdf` by default.  The default is
 
 We can also use the `PhotonList` to make a plot of the escape time distribution.  This requires running
 ```
-> python make_escape_time.py sphlya.out1.list 64 0. 1.e13
+> python make_escape_time.py sphlya.out1.list 64 0. 300.
 ```
-This bins the photons according to their escape time, with bins extending from 0 to 10<sup>13</sup> seconds. it produces an output file named `sphlya.out1.tdist` which is just a three column ascii file.  This can be plotted with
+This bins the photons according to their escape time, with bins extending from 0 to 300 seconds. It produces an output file named `sphlya.out1.tdist` which is just a three column ascii file.  This can be plotted with
 ``` 
 > python plot_time.py sphlya.out1.tdist 
 ```
+with the default input parameters plotting horizontal time axis in units of seconds.
 
 #### Understanding the Problem Generator
