@@ -128,7 +128,7 @@ We first join the individual `PhotonList` output files into a single file:
 ```
 This generates a `Spectrum` file named `sphlya.out1.spec`.  The first three parameters are the input photon list file name, the number of spectral bins, and the temperature of the sphere, respectively.  The last parameter specifics that the bins should extend from `-10` to `10` Doppler widths. Finally, we plot the spectrum using
 ```
-> python plot_lya.py sphlya.out1.spec --imu=0
+> python plot_lya.py sphlya.out1.spec
 ```
 This produces an output file named `sphlya.out1.pdf` by default.  The default is linear in intensity but other option can be specified and can be seen by examine the script or running with the `--help` option.
 
