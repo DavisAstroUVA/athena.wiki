@@ -17,10 +17,16 @@ The following interfaces (and any other functions needed) can be defined in a pr
 * `void MeshBlock::ProblemGenerator(ParameterInput *pin)`
 * `void MonteCarlo::InitUserMonteCarloData(ParameterInput *pin)`
 * `void MonteCarloBlock::InitUserMonteCarloBlockData(ParameterInput *pin)`
+* `void MonteCarloBlock::MonteCarloProblemGenerator(ParameterInput *pin)`
 * `void MonteCarloBlock::InitializePhoton(Photon *pphot)`
 * `void MonteCarloBlock::FinalizePhoton(Photon *pphot)`
 
-These functions are optional (although in practice a `MeshBlock::ProblemGenerator` method and `MonteCarloBlock::InitializePhoton` must be always defined). When these functions are not defined, default ones that do nothing are used. The functions are now described in detail:
+These functions are optional (although in practice a `MeshBlock::ProblemGenerator` method and `MonteCarloBlock::InitializePhoton` must be always defined). When these functions are not defined, default ones that do nothing are used. The functions include:
+
+#### `MeshBlock::ProblemGenerator`
+This function sets the initial conditions for the problem. For Monte Carlo runs, this primarily is used to set the gas density, velocity, and pressure (via momentum and total energy conserved quanities) so that these Mesh variables can be used to populate the corresponding arrays in the MonteCarloBlock which are the density and temperature (and velocities if boosts are enabled).
+
+For details, see the Programmer Guide and sample files in the `src/pgen` directory.
 
 #### `MonteCarlo::InitUserMonteCarloData`
 This function is called at the beginning of a simulation for allocating and initializing global variables shared with all the MonteCarloBlocks, and for enrolling user-defined functions. The following functions can be enrolled here:
@@ -31,12 +37,10 @@ This function is called at the beginning of a simulation for allocating and init
 * User defined opacity and scattering functions
 
 #### `MonteCarloBlock::InitUserMonteCarloBlockData`
-This is similar to `MonteCarlo::InitUserMonteCarloData`, and is called at the beginning of a simulation for allocating and initializing local variables belonging to each MonteCarloBlock. This function is not for initializing the simulation setup, which should be done in `MeshBlock::ProblemGenerator` and `MonteCarloBlock::InitializePhoton`.
+This is similar to `MonteCarlo::InitUserMonteCarloData`, and is called at the beginning of a simulation for allocating and initializing local variables belonging uniquely to each MonteCarloBlock. This function is not for initializing the simulation setup, which should be done in `MeshBlock::ProblemGenerator` and `MonteCarloBlock::MonteCarloProblemGenerator`.  Currently, this function is rarely used.
 
-#### `MeshBlock::ProblemGenerator`
-This function sets the initial conditions for the problem. For Monte Carlo runs, this primarily is used to set the gas density, velocity, and pressure (via momentum and total energy conserved quanities) so that these Mesh variables can be used to populate the corresponding arrays in the MonteCarloBlock which are the density and temperature (and velocities if boosts are enabled).
-
-For details, see the Programmer Guide and sample files in the `src/pgen` directory.
+#### MonteCarloBlock::MonteCarloProblemGenerator
+This function is called after each `MonteCarloBlock` is initialized.  It is used for initializing problem specific variables that would be used to initialize photon samples but does not need to be called each time a new sample is initialized.
 
 #### `MonteCarloBlock::InitializePhoton`
 This called every time a new photon sample is created.  All relevant photon variables (position, direction, energy, polarization, user, etc.) should initialized by this routine.
