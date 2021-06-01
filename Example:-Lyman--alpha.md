@@ -1,8 +1,20 @@
 ### Lyman <var>&alpha;</var> Transfer in Isothermal Sphere
-Here we present Lyman <var>&alpha;</var> transfer through a uniform isothermal sphere as example of how to run the code and plot the output.  An input file can be found in the Athena++ distribution at `inputs/mc/athinput.sphere_lya`. 
+Here we present Lyman <var>&alpha;</var> transfer through a uniform isothermal sphere as example of how to run the code and plot the output.  
+
+#### Obtaining the distribution
+If you have not already obtained a copy of the code, one can start by cloning it
+```
+> git clone https://github.com/swdavis/athena.git
+```
+This will create a directory named `Athena` which contains the distribution.  All paths listed below start in this directory. You will also need to checkout the `monte_carlo` branch.
+```
+> cd athena
+> git checkout monte_carlo
+```
+This distribution should have everything needed to perform the steps that follow.
 
 #### Configuring and Compiling
-At the top we find the configuration instructions:
+An input file can be found in the Athena++ distribution at `inputs/mc/athinput.sphere_lya`. At the top we find the configuration instructions:
 ```
 <comment>
 problem   =  Lyman alpha escape from uniform isothermal sphere
@@ -15,7 +27,7 @@ Note that these are the minimum requirements, but it is often useful to compile 
 > make clean
 > make all
 ```
-This produces the `bin/athena` file.  In order for this two work, we need to make sure the MPI libraries are in out current path, so one may need to call `module load mpi` or some equivalent depending on your system. Note that we do note set `--coord=spherical_polar` when configuring. In principle, the problem could be designed for spherical polar coordinates but we have instead chosen to configure the test problem do the run in Cartesian coordinates and terminate integration when the photon has crossed a radius. This means that we will have to provide a user defined function check the total displacement from the origin every time the photon sample has moved.  The advantage of this choices is that integration in Cartesian is faster and we do not need to worry about initializing the photon samples just off the origin to avoid dealing with the coordinate singularity at the origin.
+This produces the `bin/athena` file.  In order for this two work, we need to make sure the MPI libraries are in out current path, so one may need to call `module load mpi` or some equivalent depending on your system. Note that we do note set `--coord=spherical_polar` when configuring. In principle, the problem could be designed for spherical polar coordinates but we have instead chosen to configure the test problem do the run in Cartesian coordinates and terminate integration when the photon has crossed a radius. This means that we will have to provide a user defined function check the total displacement from the origin every time the photon sample has moved.  The advantage of this choice is that integration in Cartesian is faster and we do not need to worry about initializing the photon samples just off the origin to avoid dealing with the coordinate singularity at the origin.
 
 #### Understanding and Modifying the Input File
 Now we copy the input file to our running directory, but we may want to make some changes to the run.  Lets look at the relevant blocks.
