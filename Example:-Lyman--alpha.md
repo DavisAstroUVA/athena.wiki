@@ -101,7 +101,7 @@ Now we can run the code with our modified problem generator. In this case we run
 ```
 > mpirun -np 11 athena -i athinput.sphere_lya
 ```
-This (of course) assumes that the `athena` binary has been copied to the current directory or is in the path.  This should print some diagnostic output to the screen, including the wall clock time of the calculation and (currently) information about the number of escaping and absorbed photons, and the total number of scatterings.
+This (of course) assumes that the `athena` binary has been copied to the current directory or is in the path.  This should take about a minute or less to run.  When finished, it will print some diagnostic output to the screen, including the wall clock time of the calculation and (currently) information about the number of escaping and absorbed photons, and the total number of scatterings.
 
 In this case ten `PhotonList` output files should produced -- one for each worker process:
 ```
