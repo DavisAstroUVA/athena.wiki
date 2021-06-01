@@ -42,20 +42,20 @@ Next the `<mesh>' block:
 nx1        = 1         # Number of zones in X1-direction
 x1min      = -5.0e11   # minimum value of X1
 x1max      = 5.0e11    # maximum value of X1
-ix1_mc_bc  = absorb    # inner-X1 boundary flag
-ox1_mc_bc  = absorb    # outer-X1 boundary flag
+ix1_mc_bc  = destroy   # inner-X1 boundary flag
+ox1_mc_bc  = destroy   # outer-X1 boundary flag
 nx2        = 1         # Number of zones in X2-direction
 x2min      = -5.0e11   # minimum value of X2
 x2max      = 5.0e11    # maximum value of X2
-ix2_mc_bc  = absorb    # inner-X2 boundary flag
-ox2_mc_bc  = absorb    # outer-X2 boundary flag
+ix2_mc_bc  = destroy   # inner-X2 boundary flag
+ox2_mc_bc  = destroy   # outer-X2 boundary flag
 nx3        = 1         # Number of zones in X3-direction
 x3min      = -5.0e11   # minimum value of X3
 x3max      = 5.0e11    # maximum value of X3
-ix3_mc_bc  = absorb    # inner-X3 boundary flag
-ox3_mc_bc  = absorb    # outer-X3 boundary flag
+ix3_mc_bc  = destroy   # inner-X3 boundary flag
+ox3_mc_bc  = destroy   # outer-X3 boundary flag
 ```
-Many of these choices are somewhat arbitrary.  The key is that the boundaries must be chosen so that the faces of the cell containing the origin encapsulates a sphere with the radius designated in the `<problem>` block.  Since we set `radius = 1e11` the default values are fine.
+Many of these choices are somewhat arbitrary.  The key is that the boundaries must be chosen so that the faces of the cell containing the origin encapsulates a sphere with the radius designated in the `<problem>` block.  Since we set `radius = 1e11` the default values are fine. We choose `destroy` as the boundaries so that if we do not choose the radius appropriately, there will be a large number of destroyed photons to warn us something has gone wrong.
 
 Next the `<hydro>` block:
 ```
