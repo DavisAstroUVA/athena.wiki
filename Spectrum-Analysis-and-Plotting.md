@@ -8,12 +8,12 @@ If one or more `Spectrum` outputs are specified in the athinput file, outputf fi
 
 A `Spectrum` can be created from a `PhotonList` by first reading the list into a dictionary format and creating a `photons` class instance. This instance can then be passed to the `make_spectrum` function provided in the `athena_mc_spec.py` and written to file.  A script named `makespectrum.py` is provided in `vis/python/montecarlo` for this purpose.  And example invocation is:
 ```
-> python makespectrum.py problem.out1.list 100 0.1 40. --nmu 8 --nphi 1
+> python makespectrum.py problem.out1.list 100 0.1 40. --nmu 8 --nphi 1 --xunit='kev'
 ```
 This would read in the `PhotonList` contained in `problem.out1.list` and generate a spectrum with `100` energy bins extending from `0.1` to `40` keV.  There would be `8` bins in <var>&mu;</var>, which is the cosine of the polar angle <var>&theta;</var> and only a single bin in the azimuthal direction <var>&phi;</var>.  Several default options would be assumed, including:
 * <var>&mu;</var> would extend from 0 to 1
 * <var>&phi;</var> would extend from 0 to 2<var>&pi;</var>
-* the x-axis units are assumed to be in keV
+* the x-axis units are assumed to be in eV if we had not selected `kev`
 * the photon energies are binned logarithmically
 * the default output file would be named `problem.out1.spec`
 A full list of options for modifying these defaults can be obtained by running with the `--help` option.
