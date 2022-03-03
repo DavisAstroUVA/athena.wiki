@@ -122,7 +122,7 @@ We first join the individual `PhotonList` output files into a single file:
 ```
 > python joinlists.py sphlya.out1 11 0 0 -rm
 ```
-`joinlists.py` can be found in the `vis/python/montecarlo` directory.  This deletes the original files and produces a single file named `sphlya.out3.list`. Now we want to use this list to make a `Spectrum`.  There are standard Python scripts for doing this in `vis/python/montecarlo` but these are (currently) calibrated towards continuum spectra.  To make a spectrum that will have units of Doppler widths on the horizontal axis, we use special purpose scripts found in vis/python/montecarlo/problem_specific/sphere_lya`:
+`joinlists.py` can be found in the `vis/python/montecarlo` directory.  This deletes the original files and produces a single file named `sphlya.out3.list`. Now we want to use this list to make a `Spectrum`.  There are standard Python scripts for doing this in `vis/python/montecarlo` but these are (currently) calibrated towards continuum spectra.  To make a spectrum that will have units of Doppler widths on the horizontal axis, we use special purpose scripts found in `vis/python/montecarlo/problem_specific/sphere_lya`:
 ```
 > python make_lyaspec.py sphlya.out1.list 64 1.e4 10.
 ```
