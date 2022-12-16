@@ -14,27 +14,14 @@ When `emission = freefree` is selected in the `<montecarlo>` block, an `AthenaAr
 If the user would prefer another source of distributed emission, they can set `emission = user` in the `<montecarlo>` block.  This will ensure `AthenaArray emission` is allocated.  A function for initializing this array must then be provided in the problem generator and enrolled by calling the `MonteCarlo::EnrollUserEmissionInitialization` function in `MonteCarlo::InitUserMonteCarloData`.
 
 ### Using the `emission` array
-The `emission` array should return a value that can be used as a statistical weight for the initializing photon samples within that cell.  For the `InitializeEmissionFreeFree` the `emission` array is set to energy of photons emitted within the cell per unit time -- the angle integrated emissivity multiplied by the cell volume. Note that the *energy* of photons per unit time is set in `emission` in this case because it is used in conjunction with the `PhotonEmitFreeFree` function, which multiplies `weight` to convert it to a count per unit time.
+The `emission` array should return a value that can be used as a statistical weight for the initializing photon samples within that cell.  For the `GetEmissionFreeFree` the `emission` array is set to the number of photons emitted within the cell per unit time multiplied by `kT` -- approximately the angle integrated emissivity multiplied by the cell volume. Note that this scheme must be used in conjunction with the `PhotonEmitFreeFree` function, which modifies the `weight` to convert it to a count.
 
-For most applications we find it simplest to randomly select the initial simulation cell and then initialize `weight` based on this array.  This could be accomplished by adding the following lines of code to `MonteCarloBlock::InitializePhoton`:
-```
-  Real nx1 = static_cast<Real>(ie-is+1);
-  Real nx2 = static_cast<Real>(je-js+1);
-  Real nx3 = static_cast<Real>(ke-ks+1);
-
-  pphot->i1 = static_cast<int>(pran->uniform()*nx1)+is;
-  pphot->i2 = static_cast<int>(pran->uniform()*nx2)+js;
-  pphot->i3 = static_cast<int>(pran->uniform()*nx3)+ks;
-
-  pphot->weight = emission(pphot->i3,pphot->i2,pphot->i1);
-```
-`photo` is a pointer to a `Photon` that has been passed to the function. The `pran->uniform` function returns a pseudorandom number between 0 and 1.
+The function `MonteCarloBlock::SetEmissionCellWeight` sets the initial weight and zone position based on the user's choice for the 'equal_weight' parameter.  In the default (`false`) photon samples are given different initial weights but the cells are chosen randomly with equal probability.  In the case that `equal_weight` is set to `true`, the weights are set to be nearly equal, but the initial cells are chosen with a probability based on their emissivity.
 
 #### Using `PhotonEmitFreeFree`
 If `emission == freefree` is selected, the `emission` array only provides the overall emission rate for initial cell.  In order to complete the initialization the `energy` and `weight` of the `Photon` one must call `PhotonEmitFreeFree`.  This function takes pointers to the `MonteCarloBlock` and `Photon` class as arguments, along with `Real` variables corresponding to the minimum and maximum energies from which to draw samples. These variables must be the natural logarithm of energies computed in units of ergs. An example would be:
 ```
-  pphot->weight = emission(pphot->i3,pphot->i2,pphot->i1);
-  PhotonEmitFreeFree(this,pphot,logemin,logemax);
+  PhotonEmitFreeFree(this,pphot,logemin,logemax,ip);
 ```
 `this` is a pointer to the `MonteCarloBlock` in which the `Photon` pointed to by `pphot` is being initialized. The variables `logemin` and `logemax` can be set explicitly in the problem generator, but it is convenient to read them in from the problem block in the input file. This could be accomplished by adding an anonymous namespace to the problem generator:
 ```

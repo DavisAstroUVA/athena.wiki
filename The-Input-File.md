@@ -45,7 +45,8 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
 * `<montecarlo>` (**mandatory**) : parameters for Monte Carlo transfer
   * `nphot` (**mandatory**) : total number of photon samples to be run
   * `iseed` (**mandatory**) : seed integer for pseudorandom numbers
-  * `cadence` (optional) : checkpoint Monte Carlo outputs after completing this many photon samples (see [[Outputs]])
+  * `nout` (optional) : number of times to run 'nphot' photon samples, outputing after each run (default = 1, see [[Outputs]])
+  * `equal_weight` (optional) : whether to assign nearly equal weights for photon emission (default = `false`)
   * `scattering` (optional) : specifies mechanism for photon scattering (see [[Scattering]]). Choices:
     * `none` (default) : photons will not be scattered
     * `isotropic` : coherent isotropic scattering
@@ -67,9 +68,14 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
   * `stepsize` (optional) : stepsize for geodesic integration (default = 1.0e-3)
   * `varystep` (optional) : `true` step size scales to cell size, `false` step size is fixed (default = `false`)
   * `boyerlindquist` (optional) : `true` use Boyer-Lindquist in place of Kerr-Schild, `false` use Kerr-Schild (default = `false`).  (Implemented because Athena++ does not have Boyer-Lindquist for general relativistic hydro.)
+<<<<<<< HEAD
   * `abs_method` (optional) : specifies method for handling absorption (see [[Radiation Transfer]]). Choices:
     * `weight` (default) : geometrically reduce weight each scattering
     * `prob` : terminate photon with probability depending on absorption to scattering ratio
     * `tau` : handle absorption deterministically
   * `minweight` (optional) : Minimum weight below which a photon sample is absorbed if `abs_weight = true` (default = `1.e-10`)
+=======
+  * `abs_method` (optional) : `weight` implement absorption through weight reduction, `prob` implement probabilistic absorption, 'tau' implement deterministic absorption (default = `weight`). See [[Radiation Transfer]] for further details.
+  * `minweight` (optional) : Minimum weight below which a photon sample is absorbed if `abs_method = 'weight` (default = `1.e-20`)
+>>>>>>> Updates
 * `<problem>` (optional) : problem-specific parameters

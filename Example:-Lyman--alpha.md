@@ -84,7 +84,7 @@ iseed     = 121501      # pseudorandom number seed
 scattering = resonance  # scattering method
 polarized = false       # polarization flag
 ```
-This is a relatively low amount of photons, in part because the default optical depth is a large number and each photon sample is computationally expensive.  To obtain a tractable calculation, we will lower this optical depth and increase this number, setting `nphot = 10000`.  Note that since we have not set `cadence`, there will be no checkpointing and output files will only be written when the entire calculation completes.  `iseed` can be set to any integer. If one wants to produce independent realizations of the problem `iseed` must be changed between successive runs. Setting `scattering = resonance` ensure that Lyman <var>&alpha;</var> scattering will be performed as that is the default (currently only) choice for resonance scattering.  The choice `polarized = false` is not necessary because this is the default, but not doing any harm, either.  All other variables are set to defaults (see [[The Input File]]).
+This is a relatively low amount of photons, in part because the default optical depth is a large number and each photon sample is computationally expensive.  To obtain a tractable calculation, we will lower this optical depth and increase this number, setting `nphot = 10000`.  Note that since we have not set `nout`, there will be no checkpointing and output files will only be written when the entire calculation completes.  `iseed` can be set to any integer. If one wants to produce independent realizations of the problem `iseed` must be changed between successive runs. Setting `scattering = resonance` ensure that Lyman <var>&alpha;</var> scattering will be performed as that is the default (currently only) choice for resonance scattering.  The choice `polarized = false` is not necessary because this is the default, but not doing any harm, either.  All other variables are set to defaults (see [[The Input File]]).
 
 Finally, the `<problem>` block:
 ```
@@ -97,7 +97,7 @@ x0 = 0.            # initial energy in Doppler units
 These are the parameters controlling the run. `x0 = 0.` means the photon sample will be initialized with an energy (frequency) corresponding to line center, `temp = 1.e4` will set the temperature to 10<sup>4</sup>K, `radius = 1.e11` sets the radius of the sphere to 10<sup>11</sup>cm, and `tau = 1.e6` sets the line center optical depth to 10<sup>6</sup>.  Since we have upped the number of photons, it is probably pertinent to reduce `tau` so that we have a quick run.  Let's try `tau = 1.e4`.
 
 #### Running the Code
-Now we can run the code with our modified problem generator. In this case we run with MPI using 11 processes (1 director and 10 workers):
+Now we can run the code with our modified problem generator.
 ```
 > mpirun -np 11 athena -i athinput.sphere_lya
 ```

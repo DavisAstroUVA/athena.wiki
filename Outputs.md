@@ -44,11 +44,11 @@ Further description of these output formats can be found in the Athena++ documen
 In addition to the general, mesh based outputs defined above, Athena++ supports several photon sample based outputs, which are implemented in the `MCOutput` class.  Currently, the following outputs are supported and requested by setting `file_type = `:
 * `list` : photon list -- list of properties from all escaping photon samples
 * `spec` : spectrum -- created by binning photon samples in energy and angle
-* `traj` : trajectory list -- list of properties tabulated along photon integrations
+* `traj` : trajectory list -- list of properties tabulated along photon integrations (currently non functional)
 
 These use Athena++ block output structure described above but each have unique block parameters owing to the different types of information they encode.  As with standard Athena++ outputs, multiple outputs of each type can be specified.  For example, one could request two separate spectrum outputs to photons leaving the domain along different boundaries.
 
-In post-processing mode photon samples are integrated until a requisite number (`nphot`) of photons have escaped, been absorbed, or otherwise destroyed.  For very large `nphot` this could mean that photons could run for many hours to days before completion.  Checkpointing of such runs can be accomplished by specifying the `cadence` parameter in the `<montecarlo>` block (see [[The Input File]]).  Currently a single `cadence` parameter is used for all requested Monte Carlo outputs.  For example `<output1>` has `file_type = spec` and `<job>/problem_id = MCtest`, specifying `nphot = 10000` and `cadence = 1000` will produce 10 output files named:
+In post-processing mode photon samples are integrated until a requisite number (`nphot`) of photons have escaped, been absorbed, or otherwise destroyed.  For very large `nphot` this could mean that photons could run for many hours to days before completion.  Checkpointing of such runs can be accomplished by specifying the `nout` parameter in the `<montecarlo>` block (see [[The Input File]]).  For example `<output1>` has `file_type = spec` and `<job>/problem_id = MCtest`, specifying `nout = 10` will produce 10 output files named:
 ```
    MCTest.out1.00000.spec
    ...
@@ -58,8 +58,6 @@ In post-processing mode photon samples are integrated until a requisite number (
 
 #### `PhotonList`
 Tabulates photon properties for all samples leaving the domain.  By default, this includes the photon weight, position, energy, and direction.  Other variables can be included and are requested by setting the following block parameters:
-* `polarized` (optional) : `true` output stokes q and u, `false` do not output stokes parameters (default = `true` if `polarized = true` in `<montecarlo>` block).
-* `relativistic` (optional) : `true` output position and momentum four vectors `false` output position and direction as three vectors (default = `false`).
 * `nuser` (optional) : number of Monte Carlo user variables to output.  Must be less than or equal to the number of user variables set in problem generator or it will return an error.  (default = `0`)
 
 A `PhotonList` output is useful for generating histograms of escaping photon properties. In particular, it can be used to generate spectra by binning photons based on energy and direction. A list can be more versatile than the spectrum output specified below in that one can change the energy and angle ranges, as well as bin numbers after the fact.  In contrast, such parameters are chosen at the start of the calculation for the `Spectrum` output. Furthermore, one can filter out photons based on different screening criteria.  For example, one may want to only plot the spectra of photons escaping from a specific subset of the domain surface (e.g. near the polar axis rather than the plane of a disk).
