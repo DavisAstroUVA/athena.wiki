@@ -1,6 +1,6 @@
 The executable binary file `bin/athena` is created after compilation. In order to start a simulation, you need to specify an input file (see also [[The Input File]]) corresponding to the problem generator specified in configuration.
 
-    > athena -i athinput.example
+    athena -i athinput.example
 
 By default, all the output files are created in the current working directory. The code will output simulation progress and some diagnosis messages to stdout.
 
