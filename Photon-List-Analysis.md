@@ -31,13 +31,11 @@ Whenever multiple files are produced they only contain the incremental contribut
 ```
 > python joinlists.py problem.out1 2 0 9 --rm
 ```
-This will generate a file `problem.out1.list` containing the full list. The `2` corresponds to the number processes used in the MPI execution, while `0` and `9` are the starting and ending checkpoint values. The `--rm` is an optional flat that removes the old files after the new file has been written.  Alternatively, if `--rm` is not included in the call, a file `problem.out1.list.files` is written containing the names of all files used to generate the list.  Once the joined list has been validated, this file can be used to delete the original files via
-```
-> rm $(cat basename.list.files)
+This will generate a file `problem.out1.list` containing the full list. The `2` corresponds to the number processes used in the MPI execution, while `0` and `9` are the starting and ending checkpoint values. The `--rm` is an optional flat that removes the old files after the new file has been written.
 ```
 Other optional arguments are described by running with the `--help` option.
 
 #### Using Photon Lists
-Tools for reading, writing, and manipulating `PhotonList` outputs are contained in the `athena_mc.py` file in the `vis/python/montecarlo` directory.  For example, this module is called by `joinlists.py` to do reading and writing of the lists.  List are read and written via dictionaries. This file also defines a `photon` class that contains clearly labelled arrays and metadata for the photon lists.  An instance of the class is created by calling `photons(phlist)`, where `phlist` is a list returned by reading a `PhotonList` output file.
+Tools for reading, writing, and manipulating `PhotonList` outputs are contained in the `athena_mc.py` file in the `vis/python/montecarlo` directory.  For example, this module is called by `joinlists.py` to do reading and writing of the lists.  List are read and written via dictionaries. This file also defines a `Photon` class that contains clearly labelled arrays and metadata for the photon lists.  An instance of the class is created by calling `Photons(phlist)`, where `phlist` is a list returned by reading a `PhotonList` output file.
 
 One example is the generation of a `Spectrum` output from a `PhotonList` output that is described in [[Spectrum Analysis and Plotting]].  However, `PhotonLists` can also be used to generate a variety of outputs, particularly when user variables are included.  This can include images and escape time distributions.
