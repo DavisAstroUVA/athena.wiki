@@ -9,7 +9,7 @@ For parallel simulations, see [[Using MPI]].
 ### Command-Line Options
 A variety of command-line options have been implemented in Athena. The list of the options as well as the code configuration is given by the `-h` switch.
 
-    > athena -h
+    athena -h
 
 * `-h` : show the help message
 * `-i <file>` : specify an input file (default = athinput)
