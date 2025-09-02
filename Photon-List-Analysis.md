@@ -29,10 +29,10 @@ problem.out2.proc1.00009.list
 #### Joining Photon Lists
 Whenever multiple files are produced they only contain the incremental contribution from that process since the last checkpoint.  It is often simpler to join the lists into a single file.  This can be performed with the `joinlists.py` file currently contained in the `vis/python/montecarlo` directory. For example, to join the above sets of files, one could call
 ```
-> python joinlists.py problem.out1 2 0 9 --rm
+python joinlists.py problem.out1 2 0 9 --rm
 ```
 This will generate a file `problem.out1.list` containing the full list. The `2` corresponds to the number processes used in the MPI execution, while `0` and `9` are the starting and ending checkpoint values. The `--rm` is an optional flat that removes the old files after the new file has been written.
-```
+
 Other optional arguments are described by running with the `--help` option.
 
 #### Using Photon Lists
