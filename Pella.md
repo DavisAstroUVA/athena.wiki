@@ -10,7 +10,7 @@ If you have not already cloned the repository, you need SSH key access to the pr
 git clone git@github.com:swdavis/athena.git
 ```
 
-Then check out the current working branch (at the time of writing, `frame_transform`):
+Then check out the appropriate branch if not `main` (at the time of writing, this will be `frame_transform` for most users):
 
 ```bash
 git checkout frame_transform
@@ -18,7 +18,7 @@ git checkout frame_transform
 
 ## Compiling
 
-From inside the `athena` directory, run the configure script. To run an MC analysis on an HDF5 input file, use the `mc_readhdf` problem generator:
+From inside the `athena` directory, run the configure script. For example, to run an MC analysis on an HDF5 input file, use the `mc_readhdf` problem generator:
 
 ```bash
 python configure.py --prob=mc_readhdf --coord=spherical_polar -mc -mpi -hdf5 \
@@ -36,10 +36,10 @@ Then compile:
 
 ```bash
 make clean
-make all -j 8
+make all -j
 ```
 
-> **Note:** `make clean` is only needed if you have edited `.hpp` files. The `-j 8` flag uses 8 parallel processes to speed up compilation.
+> **Note:** `make clean` is only needed if you have edited `.hpp` files. The `-j` flag uses parallel processes to speed up compilation.
 
 If compilation succeeds, the binary will be at `bin/athena`.
 

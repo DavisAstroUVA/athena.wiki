@@ -36,9 +36,13 @@ Rivanna uses environment modules to manage libraries. Load the required modules 
 module purge
 module load gcc
 module load openmpi
-module load gsl
 module load hdf5
 module load python
+```
+
+Note: Some problem configurations or problem generators might make use of the Gnu Standard Library, in which case you would also include:
+```bash
+module load gsl
 ```
 
 `module purge` removes any pre-loaded modules that could interfere. `module load python` is needed only to run the `configure.py` script.
@@ -55,10 +59,8 @@ Then compile:
 
 ```bash
 make clean
-make all
+make all -j
 ```
-
-> **Note:** Do not use `-j` here. Rivanna limits compilation to a single process on the login node, so parallel make has no effect.
 
 If successful, the binary will be at `bin/athena`.
 
@@ -104,7 +106,7 @@ Key settings:
 - `-J` — a human-readable name for the job
 - `-A` — the allocation to charge (use Shane's allocation `swdavis` or your own if you have one)
 
-Note that `mpirun` is used here (compiled with OpenMPI). It does not take `-np` because Slurm determines the process count from the `#SBATCH` directives automatically.
+Note that `mpirun` is used here instead of the smore standard `srun` (this is the cluster requirement for code compiled with OpenMPI). It does not take `-np` because Slurm determines the process count from the `#SBATCH` directives automatically.
 
 ### Submitting and monitoring
 
