@@ -1,7 +1,5 @@
 **[[Home]]**
-
 **User Guide**
-
 * [[Configuring]]
 * [[Compiling]]
 * [[The Input File]]
@@ -25,7 +23,10 @@
 * [[Ray Tracing]]
 
 **Getting Started**
+* [[Example: Lyman alpha]]
 
-* [[Example: Lyman  alpha]]
+**Example Clusters**
+* [[Pella]]
+* [[Rivanna and Afton]]
 
 **Programmer Guide**
