@@ -1,5 +1,7 @@
 **[[Home]]**
+
 **User Guide**
+
 * [[Configuring]]
 * [[Compiling]]
 * [[The Input File]]
@@ -7,25 +9,33 @@
 * [[Boundary Conditions]]
 * [[Coordinate Systems]]
 * [[Running the Code]]
+* [[Using MPI]]
+* [[Load Balancing]]
+* [[Dynamic Runs]]
 * [[Outputs]]
   * [[Photon List Analysis]]
   * [[Spectrum Analysis and Plotting]]
   * [[Monte Carlo Visualization]]
-* [[Using MPI]]
 * [[General Relativity]]
+
+**Physics**
+
 * [[Radiation Transfer]]
   * [[Pseudo Random Numbers]]
   * [[Emission]]
   * [[Scattering]]
   * [[Opacity]]
+  * [[Table Opacities]]
   * [[Transport]]
-* [[Ray Tracing]]
+  * [[Random Walk Acceleration]]
+  * [[Sampling and Weighting]]
+  * [[Frames and Polarization Conventions]]
 
 **Getting Started**
-* [[Example: Lyman alpha]]
 
-**Example Clusters**
-* [[Pella]]
-* [[Rivanna and Afton]]
+* [[Example: Lyman  alpha]]
+* [[Tests]]
 
 **Programmer Guide**
+
+* [[Developer Notes]]

@@ -1,0 +1,10 @@
+### Pseudo Random Numbers
+Every `MonteCarloBlock` owns its own random-number generator, an `MCRandom` object seeded from the run's `iseed` and the block's global id as `iseed + 10 gid`, so that each block draws from its own stream. Two runs with the same `iseed` on the same mesh use the same streams; a run on a different block layout (a different `<meshblock>` size, or a mesh rebuilt from a different snapshot) assigns different ids to the cells and so different streams.
+
+By default the generator is the C++ standard library's Mersenne Twister, `std::mt19937`, with `std::uniform_real_distribution` for the uniform deviate on [0, 1) and the library's chi-square and binomial distributions. Configuring with `-gsl` (see [[Configuring]]) compiles the generator against the GNU Scientific Library instead: `gsl_rng_mt19937` with `gsl_rng_uniform`, `gsl_ran_chisq` and `gsl_ran_binomial`. The two builds are not interchangeable for reproducing a run, since the same seed gives different streams and the distributions are sampled by different algorithms; results from the two are statistically equivalent.
+
+`MCRandom` also provides a multinomial sampler, with a 64-bit version for sample counts above 2<sup>31</sup>, which distributes an interval's `nphot` samples over the ranks and the blocks of a rank in proportion to their emission; the per-rank draw uses the first local block's generator.
+
+The generator's state can be saved and restored as bytes. A block moved by the load balancer takes its stream with it (see [[Load Balancing]]), and a dynamic run writes every block's state to its restart files, a fixed record of 8 KB per block, so that a restarted run continues the streams rather than reseeding (see [[Dynamic Runs]]).
+
+A one-rank run with a given `iseed` is reproducible to the byte; the tests that compare two builds (`port_equivalence.py`, `storage_equivalence.py`, `repack_equivalence.py`, see [[Tests]]) rely on that. Two runs on several ranks are statistically equivalent but not identical, because the asynchronous photon exchange consumes the draws in the order photons arrive at a block (see [[Using MPI]]).

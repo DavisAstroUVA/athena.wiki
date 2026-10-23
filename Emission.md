@@ -1,41 +1,35 @@
 ### Photon Initialization
 
-Photons samples are initialized in `MonteCarloBlock::InitializePhoton` function in the problem generator.  The user is responsible for making sure that all relevant variables are initialized for each photon sample.  This usually means the position in physical space (and possibly time), the integers indentifying the initialization cell on the Mesh, statistical weight, energy, and direction.  Photon samples also keep a copy of the absorption and scattering extinction coefficients to be used by the Photon Mover.  If `polarization = true`, stokes vectors are also initialized. Finally, any user variables and the `status` flag (see [[Radiation Transfer]]) should be initialized as well.
+Photon samples are initialized in the `MonteCarloBlock::InitializePhoton` function of the problem generator. The user is responsible for making sure that all relevant variables are initialized for each photon sample: the position in physical space (and time), the integers identifying the initial cell, the statistical weight, the energy and the direction. If `polarized` is set, the Stokes parameters are initialized as well, and any user variables and the `status` flag (see [[Radiation Transfer]]).
 
-The `src/monte_carlo/emission.cpp` file provides functions for assisting with emission.  These include support for drawing photon sample energies from a blackbody and free-free emssivity distributions, as well as functions for distributing photons uniformly within simulation cells in Cartesian and spherical-polar geometries. There are also function for initializing the `emission` array, which computes the number of photons per unit time emitted by each cell within the `MonteCarloBlock`.  Currently only a free-free emission initialization function is provided, but the user has option to enroll their own function in the problem generator.
+The `src/monte_carlo/emission.cpp` file provides functions for assisting with emission: drawing photon energies from a blackbody, from the free-free emissivity or from a tabulated multigroup emission spectrum, distributing photons uniformly within simulation cells, and building the `emission` array, which holds the number of photons per unit time emitted by each cell of the `MonteCarloBlock`. The `emission` parameter of the `<montecarlo>` block selects how that array is built.
 
 #### No Emission
-The default assumption is `emission = none`. This does not mean that photons will not be emitted but rather that emission will be prescribed within the `MonteCarloBlock::InitializePhoton` function in the problem generator without reference to an `emission` array, since it will not be created.
+The default assumption is `emission = none`. This does not mean that photons will not be emitted but rather that emission will be prescribed within `InitializePhoton` without reference to an `emission` array, since none is created.
 
 #### Free-Free Emission
-When `emission = freefree` is selected in the `<montecarlo>` block, an `AthenaArray` named `emission` is allocated with the same geometry as the simulation `MeshBlock`.  The values for each cell correspond to the total number of photon samples per unit time generated within the cell.
-
-#### User Emission Array
-If the user would prefer another source of distributed emission, they can set `emission = user` in the `<montecarlo>` block.  This will ensure `AthenaArray emission` is allocated.  A function for initializing this array must then be provided in the problem generator and enrolled by calling the `MonteCarlo::EnrollUserEmissionInitialization` function in `MonteCarlo::InitUserMonteCarloData`.
-
-### Using the `emission` array
-The `emission` array should return a value that can be used as a statistical weight for the initializing photon samples within that cell.  For the `GetEmissionFreeFree` the `emission` array is set to the number of photons emitted within the cell per unit time multiplied by `kT` -- approximately the angle integrated emissivity multiplied by the cell volume. Note that this scheme must be used in conjunction with the `PhotonEmitFreeFree` function, which modifies the `weight` to convert it to a count.
-
-The function `MonteCarloBlock::SetEmissionCellWeight` sets the initial weight and zone position based on the user's choice for the 'equal_weight' parameter.  In the default (`false`) photon samples are given different initial weights but the cells are chosen randomly with equal probability.  In the case that `equal_weight` is set to `true`, the weights are set to be nearly equal, but the initial cells are chosen with a probability based on their emissivity.
-
-#### Using `PhotonEmitFreeFree`
-If `emission == freefree` is selected, the `emission` array only provides the overall emission rate for initial cell.  In order to complete the initialization the `energy` and `weight` of the `Photon` one must call `PhotonEmitFreeFree`.  This function takes pointers to the `MonteCarloBlock` and `Photon` class as arguments, along with `Real` variables corresponding to the minimum and maximum energies from which to draw samples. These variables must be the natural logarithm of energies computed in units of ergs. An example would be:
+When `emission = freefree` is selected, an `AthenaArray` named `emission` is allocated with the same geometry as the `MeshBlock`. Each cell's value is the free-free photon emission rate of the cell, and `PhotonEmitFreeFree` draws the photon's energy and sets its weight. The energies are drawn uniformly in the logarithm between the bounds the generator passes, and the weight carries the emissivity at that energy, so that spectra have comparable statistics across the range at the cost of some variance in the moments (see below). The function takes the natural logarithms of the energy bounds in erg:
 ```
   PhotonEmitFreeFree(this,pphot,logemin,logemax,ip);
 ```
-`this` is a pointer to the `MonteCarloBlock` in which the `Photon` pointed to by `pphot` is being initialized. The variables `logemin` and `logemax` can be set explicitly in the problem generator, but it is convenient to read them in from the problem block in the input file. This could be accomplished by adding an anonymous namespace to the problem generator:
-```
-namespace {
-  // Global variables
-  Real logemin, logemax;
-}
-```
-and then reading the variables in `InitUserMonteCarloData`:
-```
-  Real everg = 1.6021772e-12;
-  logemin = log(everg*pin->GetReal("problem", "emin"));
-  logemax = log(everg*pin->GetReal("problem", "emax"));
-```
-where it is assumed the energies will be provided in units of eV in the `<problem>` block. See `src/pgen/mctest.cpp` for an example.
+Most generators read the bounds from the `<problem>` block as `emin` and `emax` in eV, or, with `tnorm = true`, in units of `kT` of the cell, which keeps the window where the emission is at every temperature. The free-free opacity and emissivity use the number densities of the cell, see [[Opacity]].
 
-One could, in principle, sample free-free emissivity (by number) distribution over this fixed energy range, but we instead sample the photon energies uniformly in the log and then set the statistical weight to a smaller value to account for the relatively fewer photons emitted at higher energies.  The logic for this choice is that for many applications, one is principally interested in generating spectra with good signal to noise over a range energies and increasing the number of samples drawn at higher energies improves statistics in the spectra at higher energies.  The potential downside is that variables that are computed as integrals over the radiation field (e.g. the radiation energy density within cells) may have higher variance due to the disparate weights. Testing with an earlier version of the code demonstrated that the current implementation generally provides better results for `Spectrum` outputs while providing adequate estimates of cell averaged radiation variables.
+#### Blackbody Emission
+`emission = blackbody` emits a Planck spectrum at the cell temperature, with `PhotonEmitBlackbody` drawing the energy; it is used by the test generators that emit from a surface at a fixed temperature.
+
+#### Table Emission
+`emission = table` builds the emission array from a multigroup opacity table (Kirchhoff's law group by group) and `PhotonEmitTable` draws the photon's group and energy; see [[Table Opacities]].
+
+#### Several Emission Types
+`emission = multi` with `ntype` emission types lets a generator combine sources, each with its own emission array and sampling; the generator sets up each type. It is rarely used.
+
+#### Emission Geometry
+`emission_geometry = volume` (default) emits from cell volumes; `area` emits from a surface, with `emission_face` naming the boundary face (`inner_x1`, `outer_x1`, ...). `initialize_comoving = true` (default) draws the photon's direction and energy in the comoving frame of the cell and transforms them to the lab frame, which is what a thermal emitter in moving gas does.
+
+#### User Emission Array
+If the user would prefer another source of distributed emission, `emission = user` allocates the `emission` array and the generator provides a function to fill it, enrolled with `MonteCarlo::EnrollUserEmissionFunction` in `MonteCarlo::InitUserMonteCarloData`.
+
+### Using the `emission` array
+The `emission` array holds the photon emission rate of each cell. How samples are allocated to cells and what weight each carries is set by `weights` in the `<montecarlo>` block: `emission` (the default) draws cells uniformly and puts the cell's emission into the weight, `equal` draws cells in proportion to their emission with nearly equal weights, and `biased` draws by emission times an importance. Which is right depends on where the photons that matter come from; see [[Sampling and Weighting]]. The function `MonteCarloBlock::SetEmissionCellWeight` sets the initial weight and cell accordingly.
+
+Sampling energies uniformly in the logarithm, as `PhotonEmitFreeFree` does, gives spectra good signal-to-noise over the whole range but spreads the weights, so quantities that integrate over the radiation field, such as the energy density in a cell, carry more variance than they would with analog sampling. The weighting schemes and the weight window are the tools for controlling that trade-off.

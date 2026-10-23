@@ -1,41 +1,35 @@
 ### Photon Lists
-A brief description of the `PhotonList` output is provided in [[Outputs]]. As the name implies, it is simply a list of photon sample properties. Usually, only photon samples that have escaped are included in the `PhotonList` output.  This is usually due to propogation to a physical boundary but can also be a result some other termination condition.
+A brief description of the `PhotonList` output is provided in [[Outputs]]. It is a list of the properties of every photon sample that escaped: the weight, the position and time at exit, the energy, the direction, the Stokes parameters if the run was polarized, and any user variables the generator stored (`nuser`). The Python tools for lists live in `vis/python/montecarlo/`; put that directory on `PYTHONPATH` to use them.
 
-A `PhotonList` output file will end in `.list`.  In serial calculations, a single `.list` file will be created per list output requested per checkpoint.  For example, if no checkpointing is requested and `output2/file_type = list` the code will produce a single file upon completion:
-```
-problem.out2.00000.list
-```
-If checkpoing is requested, multiple files will be produced.  For example, if the same run is performed with `nout = 10`, ten output files will be generated
-```
-problem.out2.00000.list
-problem.out2.00001.list
-...
-problem.out2.00008.list
-problem.out2.00009.list
-```
-For MPI parallelized jobs each worker will output its own `PhotonList` file (see [[Using MPI]]).  So a run with 2 total processed will output two files for each checkpoint.  In the previous example, this would yield 20 total files:
+A list file ends in `.list`. A run writes one file per rank and per output interval, named `<problem_id>.out<n>.proc<rank>.<interval>.list`; a serial run with `nout = 10` and `output2` a list writes
 ```
 problem.out2.proc0.00000.list
-problem.out2.proc1.00000.list
-problem.out2.proc0.00001.list
-problem.out2.proc1.00001.list
 ...
-problem.out2.proc0.00008.list
-problem.out2.proc1.00008.list
 problem.out2.proc0.00009.list
-problem.out2.proc1.00009.list
 ```
+and a run on two ranks twenty files. Each file holds the escapers of its rank in its interval, and its header records the interval's duration and total sample count, so that the tools normalize to photons per unit time.
 
-#### Joining Photon Lists
-Whenever multiple files are produced they only contain the incremental contribution from that process since the last checkpoint.  It is often simpler to join the lists into a single file.  This can be performed with the `joinlists.py` file currently contained in the `vis/python/montecarlo` directory. For example, to join the above sets of files, one could call
+#### Reading lists
+`athena_mc.py` is the library. `read_list_generator(filename)` streams a list in chunks, so that a 30 GB set of lists is read at constant memory: its first yield is the header, the following yields are chunks of rows, and `Photons(dict(header, list=chunk, length=n))` wraps a chunk as an object with named arrays (`weight`, `energy`, `x1`, `x2`, `x3`, `x0`, `k1`, `k2`, `k3`, the Stokes parameters, `user`). The header also records the coordinate system and the basis the wavevector is stored in, which the tools use to bin angles correctly (see [[Frames and Polarization Conventions]]).
+
+#### Spectra, images and bands from lists
+The tools take any number of list files, group them by run and output interval, sum the ranks of an interval, and treat each interval as one estimate:
+
+* `make_spectrum.py NX XMIN XMAX LIST... [--xunit kev] [--yerror] [--combine]` bins the photons into a spectrum per interval (`<base>.<interval>.spec`), or with `--combine` averages the intervals weighted by their durations into `<base>.spec`; `--nmu`, `--nphi` and `--anglebin` bin in angle. See [[Spectrum Analysis and Plotting]].
+* `make_image.py` bins the photons by their impact parameter for a distant observer, in bins of inclination and energy, into an image file (`.img`); `plot_image.py` plots it.
+* `band_luminosity.py RUNDIR [RUNDIR2] --base problem.out1 --bands 0.1 0.3 1 3 10` prints the luminosity of each band for every interval, the mean and the standard error from the scatter between intervals, and with a second run the ratio of the two with that error. Its total column includes every photon, which catches a few samples with absurd energies that no band sees.
+* `scattering_histogram.py` shows the distribution of the per-photon scattering count, read from the user variable the generator copied it into (`--nscat-col`), which in a resonant-line run is where the cost goes.
+* `family_stats.py` groups the escapers of a weight-window run by their birth photon and prints the photon-level and family-level effective counts.
+
+**Screening.** Every tool that bins lists accepts `--screen NAME`, where `NAME` is a function in a file `screen.py` in the working directory (or on `PYTHONPATH`). The function receives a `Photons` chunk and returns `True` for the photons to leave out. A typical screen keeps only the photons that left through the outer boundary of a spherical mesh:
+```python
+def inner(phots):
+    return phots.x1 < 10.      # exit radius below 10: fell in through the inner boundary
 ```
-python joinlists.py problem.out1 2 0 9 --rm
-```
-This will generate a file `problem.out1.list` containing the full list. The `2` corresponds to the number processes used in the MPI execution, while `0` and `9` are the starting and ending checkpoint values. The `--rm` is an optional flat that removes the old files after the new file has been written.
+used as `make_spectrum.py ... --screen inner`.
 
-Other optional arguments are described by running with the `--help` option.
+#### Joining lists
+`joinlists.py` joins the per-rank files into one list per run, or with `--multiout` one per interval, streaming the data and correcting the header totals. The spectrum and image tools read sets of files directly, so joining is only needed when a single file is wanted for its own sake.
 
-#### Using Photon Lists
-Tools for reading, writing, and manipulating `PhotonList` outputs are contained in the `athena_mc.py` file in the `vis/python/montecarlo` directory.  For example, this module is called by `joinlists.py` to do reading and writing of the lists.  List are read and written via dictionaries. This file also defines a `Photon` class that contains clearly labelled arrays and metadata for the photon lists.  An instance of the class is created by calling `Photons(phlist)`, where `phlist` is a list returned by reading a `PhotonList` output file.
-
-One example is the generation of a `Spectrum` output from a `PhotonList` output that is described in [[Spectrum Analysis and Plotting]].  However, `PhotonLists` can also be used to generate a variety of outputs, particularly when user variables are included.  This can include images and escape time distributions.
+#### Errors
+The per-bin errors a spectrum carries (`--yerror`) are sample estimates from the weights and are honest where the effective sample count of a bin is large. Where the weights are heavy-tailed, as under `weights = emission` on a mesh whose bright cells dominate, or where the copies of a weight-window run are correlated, the estimate is biased low; `--family-cols T E` makes it family-level for window runs, and the scatter between intervals of a `nout > 1` run is the estimate that needs no assumption.

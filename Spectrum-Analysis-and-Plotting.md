@@ -1,26 +1,28 @@
 ### Spectra
-A brief description of the `Spectrum` output is provided in [[Outputs]].  At it its core, a `Spectrum` output is just a normalized, weighted histogram of photon samples that have been designated as escaping the domain.  It is always binned in terms of photon energy or some equivalent variable (frequency or wavelength), but can also (optionally) be binned in polar and azimuthal angle.
+A brief description of the `Spectrum` output is provided in [[Outputs]]. At its core, a spectrum is a normalized, weighted histogram of the photon samples that escaped the domain: always binned in photon energy (or an equivalent variable, frequency or wavelength), and optionally in polar and azimuthal angle. A spectrum is either written by the code during the run (`file_type = spec`) or made after the run from photon lists, which is the usual way since the binning can be changed afterwards.
 
-The outfile has the form of unformatted binary storing the primary data arrays and an ascii header providing metadata, such as the number of bins in energy and angle as well as other ancillary information needed to properly read and interpret the unformatted arrays.
+The file is unformatted binary with an ASCII header giving the number of bins, the bin edges, the integration time, the coordinate system and the frame the angles refer to. Spectra are read and written as dictionaries by `athena_mc.py` in `vis/python/montecarlo/` (`read_spectrum`, `write_spectrum`), with the intensity in `spectrum['intensity']`, shaped (Stokes, phi bin, mu bin, energy bin), and the errors in `spectrum['errors']`.
 
-#### Reading, Writing and Creating `Spectrum` Outputs
-If one or more `Spectrum` outputs are specified in the athinput file, outputf files will automatically be written in the stardard format described above.  Support for reading, writing, and manipulating these `Spectrum` outputs is provided by the `athena_mc_spec.py` file in the `vis/python/montecarlo` directory.`Spectrum` outputs are read as dictionaries.  These dictionaries, in turn, can be written as standard `Spectrum` output files.
+#### Making spectra from lists
+`make_spectrum.py` bins list files into spectra:
+```
+python make_spectrum.py 100 0.1 40. problem.out1.proc*.0000?.list --xunit kev --nmu 8 --nphi 1 --yerror --combine
+```
+This reads every list of the run, sums the ranks of each output interval into one spectrum with 100 logarithmic bins from 0.1 to 40 keV, 8 bins in <var>&mu;</var> (the cosine of the polar angle) and one in azimuth, with the per-bin statistical errors, and with `--combine` averages the intervals weighted by their durations into `problem.out1.spec`; without `--combine` each interval becomes `problem.out1.<interval>.spec`, for looking at the variation between intervals. Other options: `--xunit ev|kev|nu|lambda`, `--linearx`, `--mumin`, `--mumax`, `--phimin`, `--phimax`, `--anglebin cartesian|spherical|hybrid` (which axis the angle is measured against, see [[Frames and Polarization Conventions]]), `--screen NAME` to leave photons out (see [[Photon List Analysis]]), `--family-cols T E` for family-level errors in weight-window runs, `--calclum` to print each interval's luminosity, and `--outfile`. The full list comes from `--help`.
 
-A `Spectrum` can be created from a `PhotonList` by first reading the list into a dictionary format and creating a `photons` class instance. This instance can then be passed to the `make_spectrum` function provided in the `athena_mc_spec.py` and written to file.  A script named `makespectrum.py` is provided in `vis/python/montecarlo` for this purpose.  And example invocation is:
-```
-> python makespectrum.py problem.out1.list 100 0.1 40. --nmu 8 --nphi 1 --xunit='kev'
-```
-This would read in the `PhotonList` contained in `problem.out1.list` and generate a spectrum with `100` energy bins extending from `0.1` to `40` keV.  There would be `8` bins in <var>&mu;</var>, which is the cosine of the polar angle <var>&theta;</var> and only a single bin in the azimuthal direction <var>&phi;</var>.  Several default options would be assumed, including:
-* <var>&mu;</var> would extend from 0 to 1
-* <var>&phi;</var> would extend from 0 to 2<var>&pi;</var>
-* the x-axis units are assumed to be in eV if we had not selected `kev`
-* the photon energies are binned logarithmically
-* the default output file would be named `problem.out1.spec`
-A full list of options for modifying these defaults can be obtained by running with the `--help` option.
+`combine_spectra.py` combines spectrum files that already exist: `-m statistical` sums shares of one interval (the ranks), `-m time` averages complete spectra weighted by integration time (intervals, or independent runs). It prints each input's luminosity as the check on which was meant.
 
-#### Plotting `Spectrum` Outputs
-Once a `Spectrum` has been read, it can be plotted using the `plot_spectrum` and (if polarized) `plot_polarization` functions also contained in `athena_mc_spec.py`.  The script `plot_spectrum.py` is provided in `vis/python/montecarlo` for plotting an input `Spectrum` file.  For example:
+#### Plotting
+`plot_spectrum.py` draws one or more spectra on one set of axes:
 ```
-> plot_spectrum.py problem.out1.spec --imu='sum'
+python plot_spectrum.py problem.out1.spec --xunit kev --ploterr
+python plot_spectrum.py run_a/problem.out1.spec run_b/problem.out1.spec --labels "run a" "run b" --xmin 0.01 --xmax 10
 ```
-This would plot spectrum generated above, integrating over polar angle to get the angle integrated flux from the `Spectrum`.  A large number of options are provided for controling the plot axes, including the units to be plotted and error bars.  The full list can be obtained by calling with the `--help` option.
+`--yunit nulnu|lnu|counts` picks the quantity, `--imu` and `--iphi` pick angle bins (`sum` integrates over the angle, `ave` averages over azimuth), `--rebinx N` merges bins, `--bbtemp` overlays a blackbody, and `--outfile` names the figure (the default is the first input's name with `.png`). The luminosity of each spectrum is printed.
+
+`plot_polarization.py` draws a polarized spectrum in three panels: the intensity over the polarization fraction and angle (`--panels fracangle`, the default) or over Q/I and U/I (`--panels qu`). A polarization angle of 0 degrees is polarization parallel to the projected z axis of the domain, ±90 degrees perpendicular to it; see [[Frames and Polarization Conventions]]. `--ffile`, `--fnorm` and `--fcompute` overlay the Feautrier solution of a Thomson atmosphere for the atmosphere tests.
+
+Both plotting scripts expose `parse_args(argv)`, `make_figure(args)` and `main(args)`, and the notebook `analyze_spectra.ipynb` drives them from parameter dictionaries through `mc_cli.argv_from()`, so that a notebook adds no second interface.
+
+#### Which error to quote
+The per-bin errors are sample estimates from the weights of the contributing photons, honest where the effective count in a bin is large. Where a few heavy samples dominate a bin, they are biased low; the scatter between the intervals of a `nout > 1` run (the per-interval spectra, or `band_luminosity.py`) is the error that holds regardless.

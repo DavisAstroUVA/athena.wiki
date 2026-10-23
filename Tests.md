@@ -1,0 +1,75 @@
+### Tests
+Two families of tests exist. The standard Athena++ regression suite checks the hydrodynamics the fork inherits; the Monte Carlo tests in `tst/montecarlo/` configure, compile and run the code on problems with analytic or independently computed solutions (Feautrier atmospheres, blackbodies, the Kompaneets Green's function, Rosseland diffusion) and compare. Each Monte Carlo test is a Python script that takes the path to a built binary (`--path`) and a working directory (`--workdir`); the configure line it needs is in its docstring and below. Put `vis/python/montecarlo` on `PYTHONPATH` for the ones that read lists.
+
+**Regression tests** (standard Athena++ test suite):
+```bash
+cd tst/regression
+python run_tests.py                        # run all tests
+python run_tests.py scripts/tests/hydro    # run a specific test directory
+```
+
+**Convergence against a Feautrier Thomson atmosphere**, with photon number:
+```bash
+cd tst/montecarlo/thomson_polarized_spectrum
+python convergence.py <iseed> <nmin> <nstep> <step> [--mcranks N] [--path /path/to/athena]
+```
+
+**Boosts** (the comoving transformations in a moving medium):
+```bash
+cd tst/montecarlo/boosts
+python convergence.py <iseed> <nmin> <nstep> <step> [--vel 0.1] [--scat] [--path /path/to/athena]
+```
+
+**Parallel transport of the polarization tensor**, refining on step size (`--prob=mc_snake --coord=gr_user -g -mc`):
+```bash
+cd tst/montecarlo/snake_polarization
+python convergence_dd.py <iseed> <nstep> [--beta 0.3] [--polcirc 0.0] [--path /path/to/athena]
+```
+
+**Single-photon polarized transport**, PASS/FAIL (`--prob=mc_poltest --coord=gr_user -g -mc`):
+```bash
+cd tst/montecarlo/poltest
+python poltest.py [--workdir DIR] [--path /path/to/athena]
+```
+
+**Polarized Thomson atmosphere in snake coordinates** against Feautrier; `--beta 0` is the control (`--prob=mc_snake_atm --coord=gr_user -g -mc`):
+```bash
+cd tst/montecarlo/snake_thomson_spectrum
+python convergence_dd.py <iseed> <nmin> <nstep> <step> [--beta 0.3] [--mcranks N]
+```
+
+**Single-photon polarization in spherical polar**, PASS/FAIL: transport order, the comoving round trip at a scattering, output referencing, the photon list's wavevector basis, and transversality of the tensor (`--prob=mc_sphpol --coord=spherical_polar -mc`):
+```bash
+cd tst/montecarlo/spherical_polarization
+python sphpol.py [--workdir DIR] [--path /path/to/athena]
+```
+
+**Compton scattering in a uniform sphere** against the Kompaneets Green's function: escapers in bins of the Compton parameter, escape paths against the diffusion first-passage distributions, and the spectrum against their convolution; `--absorption freefree` adds the free-free survival, `--accel` turns the random-walk acceleration on (`--prob=mc_sphere_isoth -mc`):
+```bash
+cd tst/montecarlo/sphere_compton
+python sphere_compton.py --run --workdir DIR [--tau 15 --x0 1 --theta 2e-3] [--template ../../../inputs/mc/athinput.sphere_compton_grid --nx 8] [--accel --kgreens TABLE.bin]
+```
+Beside it, `kgreens_port_check.py` holds the C++ Green's-function sampler to the Python one at round-off, and `test_kompaneets_greens.py` and `check_table.py` test the solver and a table.
+
+**Stratified disk atmosphere in spherical polar** against Feautrier, with either pusher: the end-to-end gate (`--prob=mc_isoth --coord=spherical_polar -mc -mpi`):
+```bash
+cd tst/montecarlo/disk_atmosphere
+python disk_atmosphere.py [--general-pusher] [--nphot N] [--nstep 3] [--mcranks N] [--path /path/to/athena]
+```
+
+**Table opacities** (`--prob=mc_readhdf -mc -mpi -hdf5` with the small snapshot in `~/mc_test/read_hdf5`, `--prob=mc_readhdf_gr --coord=gr_user -g -mc -mpi -hdf5` with the synthetic Kerr-Schild torus of `make_ks_snapshot.py`, or `--prob=mc_isoth_opac -mc -mpi -hdf5` for the box and atmosphere tests); see [[Table Opacities]] for what each checks:
+```bash
+cd tst/montecarlo/opacity_table
+python port_equivalence.py --reference OLD/bin/athena --path /path/to/athena --workdir DIR
+python storage_equivalence.py --path /path/to/athena --workdir DIR --pgen readhdf|readhdf_gr|isoth_opac
+python repack_equivalence.py --path /path/to/athena --workdir DIR --table-dir DIR --table TABLE.txt
+python ff_table.py --path /path/to/athena --workdir . [--emax-ext 100]      # run from inside the work directory
+python ff_atmosphere.py --path /path/to/athena --workdir DIR
+python ne_table.py --path /path/to/athena --workdir DIR --table TABLE.txt   # with TABLE_nfree.txt beside it
+python twoband_box.py --path /path/to/athena --workdir DIR --table TABLE.txt
+python rosseland_slab.py --path /path/to/athena --workdir DIR [--table TABLE.txt]
+```
+
+**Grid reconstruction from a snapshot** (`tst/montecarlo/mcgrid/`): uniform, statically and adaptively refined snapshots rebuild their own mesh with `grid_from_file`.
+
+The tests write into their working directory and some, such as `ff_table.py`, read the table they wrote by a relative path, so run those from inside the working directory. A test's PASS/FAIL line is its last line of output.

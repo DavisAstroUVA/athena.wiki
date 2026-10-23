@@ -1,40 +1,41 @@
 ### Scattering
-The Athena++ Monte Carlo module currently supports multiple types of scattering processes, including electron scattering in the Thomson and Compton limits, as well as resonance line scattering.  An implementation of dust scattering also exists but it not yet included in the development repository.  Scattering is specified in the `<montecarlo>` block (see [[The-Input-File]]). The options include:
+The Monte Carlo module supports several scattering processes: electron scattering in the Thomson and Compton limits, resonance line scattering, isotropic scattering, and dust scattering. Scattering is specified in the `<montecarlo>` block (see [[The Input File]]). The options are:
 * `none` : photons will not be scattered
 * `isotropic` : coherent isotropic scattering
-* `thomson` : electron scattering in coherent, non-relativistic Thomson limit
-* `compton` : electron scattering in incoherent, Compton limit
+* `thomson` : electron scattering in the coherent, non-relativistic Thomson limit
+* `compton` : electron scattering in the incoherent, Compton limit
 * `resonance` : resonance line scattering
-* `user` : user scattering function will be provided in problem generator
+* `dust` : dust scattering with a grey opacity and albedo
+* `user` : user scattering function will be provided in the problem generator
 
-Electron scattering options `thomson` and `compton` include both polarized and unpolarized options which are automatically set by the choice of `polarized` in the `<montecarlo>` block.  In addition to setting the scattering function, each scattering process has a corresponding opacity function that is also automatically set (see [[Opacity]]).  
+The electron scattering options `thomson` and `compton` have polarized and unpolarized versions, selected by `polarized` in the `<montecarlo>` block. Each scattering process has a corresponding opacity function that is set with it (see [[Opacity]]). Isotropic scattering uses the Thomson opacity, since it is included for code comparison and testing. The scattering functions are in `src/monte_carlo/scattering.cpp` and the opacity functions in `src/monte_carlo/opacity.cpp`.
 
-Note that isotropic scattering currently utilizes the same opacity function as Thomson scattering. This is because isotropic scattering is predominantly included for code comparison and testing purposes.  The functions implementing different types of scattering are found in the `src/monte_carlo/scattering.cpp` file while function implementing scattering opacity functions are found in `src/monte_carlo/opacity.cpp`.
+Scattering is evaluated in the comoving frame of the gas when `boosts = true`, so the energy of a coherently scattered photon changes in the lab frame by the Doppler shift between the incoming and outgoing directions.
 
-#### Thomson Scattering
-In the non-relativistic limit, electron scattering is non-relativistic and coherent, meaning that the photon sample energy does not change before and after scattering (although it may change in the Eulerian frame if `boosts = true` is selected).  In the unpolarized case, scattering angle <var>&Theta;</var> is drawn with a probabiltiy proportional to 1+cos<sup>2</sup><var>&Theta;</var>.
+#### Thomson scattering
+In the non-relativistic limit, electron scattering is coherent: the photon energy does not change in the comoving frame. In the unpolarized case the scattering angle <var>&Theta;</var> is drawn with probability proportional to 1+cos<sup>2</sup><var>&Theta;</var>. When `polarized = linear` the probability depends on <var>&Theta;</var> and on the Stokes parameters of the incoming photon, as described in Chandrasekhar (1960); the Stokes parameters are referenced to the meridian plane of the photon direction and the global axis, see [[Frames and Polarization Conventions]].
 
-When `polarization = true` the probability of scattering depends on both <var>&Theta;</var> and initial stokes vector of the photon sample, as described in Chandrasekhar (1960). (See also Rybicki & Lightman, 1979.)
+#### Compton scattering
+In the Compton limit the photon energy changes by the transfer to the scattering electron. The electrons have a Maxwell-Boltzmann distribution of velocities and the Lorentz transformation to and from the electron rest frame is accounted for, in addition to any boost to and from the comoving frame. The methods follow Pozdnyakov, Sobol & Sunyaev (1983); the polarized case follows Davis et al. (2009), with the typos of that appendix corrected. The Klein-Nishina cross-section with thermal electrons is tabulated at start-up or read from `comptontable.out` (see [[Opacity]]). Where many Compton scatterings happen within one optically thick cell, the random-walk acceleration can replace them by one step with the energy change drawn from the Kompaneets Green's function (see [[Random Walk Acceleration]]).
 
-#### Compton Scattering
-In the relativistic Compton scattering limit, the photon energy can change due to energy transfer to the scattering electron.  Furthermore, the electrons are assumed to have Maxwell-Boltzmann distribution of velocities and the Lorentz transformation to and from the electon rest frame must be accounted for (in addition to any boosts to and from the comoving frame).  The methods implemented in Athena++ closely follow the methods described in Pozdnyakov, Sobol, and Syunyaev (1983).
+#### Resonant line scattering
+Resonant line scattering currently assumes the Lyman <var>&alpha;</var> transition of hydrogen, although it could be modified for other lines. As with Compton scattering it is incoherent: a scattering atom is drawn from a Maxwell-Boltzmann distribution by the method of Zheng & Miralda-Escudé (2002), a new direction is drawn from the dipole phase function, and the photon energy is updated. Polarized scattering is not supported for resonance lines. A run with resonant scattering spends most of its time on the few photons that scatter the most; `scattering_histogram.py` (see [[Photon List Analysis]]) shows the distribution of scattering counts, and `checkscat` warns about outliers.
 
-When `polarization = true`, we use the methods described in Davis et al. (2009) although note that there are several typos in the appendix.
+#### Dust scattering
+`scattering = dust` scatters with a grey dust opacity and a Henyey-Greenstein-type phase function; the dust test problem (`mc_dust`) sets the parameters.
 
-#### Resonant Line scattering
-An implementation of resonant line scattering is also provided.  Currently, the implementation assumes values corresponding to the Lyman <var>&alpha;</var> transition of Hydrogen, although this could be easily modified to model other lines if desired.  As with Compton scattering, resonance line scattering is incoherent.  Before scattering is performed, a scattering atom must be drawn from a Maxwell-Boltzmann distribution, using the method described in Zheng & Miralda-Escude (2002). Once athe atom velocity is determined, a new direction is drawn according to the dipole phase function (equivalent to upolairzed Thomson case above) and the photon sample energy is updated accordingly.
-
-Polarized scattering is not yet supported for resonance lines.
-
-#### User Defined Scattering
-If `scattering = user` in the `<montecarlo>` block, then the code will expect the user to providee two functions: one to perform the scattering and a second to provide the scattering opacity.  These are enrolled in `MonteCarlo::InitUserMonteCarloData` by calling `MonteCarlo::EnrollUserScatteringFunction` and `MonteCarlo::EnrollUserOpacityFunction`.  For example assume one has declared two functions in the problem generator:
+#### User defined scattering
+If `scattering = user`, the code expects two functions from the problem generator: one to perform the scattering and one for the scattering opacity, enrolled in `MonteCarlo::InitUserMonteCarloData` by `MonteCarlo::EnrollUserScatteringFunction` and `MonteCarlo::EnrollUserOpacityFunction`. The scattering function is called on a range of photons, from index `ips` to `ipe`, of the block's photon arrays; the opacity function on one photon:
 ```
-void MyScatteringFunction(MonteCarloBlock *pmcb, Photon *pphot);
-Real MyScatteringOpacity(MonteCarloBlock *pmcb, Photon *pphot);
+void MyScatteringFunction(MonteCarloBlock *pmcb, Photon *pphot, int ips, int ipe);
+Real MyScatteringOpacity(MonteCarloBlock *pmcb, Photon *pphot, int ip);
 ```
 In `MonteCarlo::InitUserMonteCarloData` one calls
 ```
 EnrollUserScatteringFunction(MyScatteringFunction);
 EnrollUserOpacityFunction(MyScatteringOpacity,false);
 ```
-Note that `false` in the second argument of `EnrollUserOpacityFunction` sets the scattering opacity (rather than absorption opacity).  Both functions must take pointers to `MonteCarloBlock` and `Photon` as their arguments.  The scattering function must return `void` and the opacity function must return `Real`.
+The `false` in the second argument of `EnrollUserOpacityFunction` sets the scattering opacity rather than the absorption opacity.
+
+#### What a scattering updates
+After every scattering the photon's opacities are re-evaluated for its new direction and energy, its scattering count is incremented, and, with the two-band table opacities, its band is redrawn (see [[Table Opacities]]). The scattering mean intensity per frequency bin is accumulated in the cells for the `mcscat` output (see [[Outputs]]).

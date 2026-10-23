@@ -1,119 +1,100 @@
 ### `<output[n]>` Block in Input File
-Data output in Athena++ is controlled by the `<output[n]>` blocks in the input file, where `[n]` is an integer. There is no limit on the total number of outputs. There are standardized output that are used with Athena++ that are primarily aimed at outputing Mesh based variables. Here is an example:
+Data output in Athena++ is controlled by the `<output[n]>` blocks in the input file, where `[n]` is an integer. There is no limit on the total number of outputs. The standard Athena++ outputs write mesh-based variables; the Monte Carlo module adds its radiation moments to those, and has three output types of its own for photon samples. Here is an example of a mesh-based output:
 ```
     <output1>
     file_type   = hdf5      # hdf5 output
-    variable    = mcmom     # variables to be output
+    variable    = mclab     # variables to be output
     dt          = 0.01      # time interval between outputs (required even if not used)
 ```
 
-#### Description of Standard Output Block Parameters
+#### Description of standard output block parameters
 * `file_type` (mandatory) : output format (see below)
-* `variable` (depends; mandatory, except for `.rst` and `.hst`): output variable (see below)
-* `dt` (mandatory) : time interval between outputs, not used for Monte Carlo post-processing
+* `variable` (depends; mandatory except for `rst` and `hst`) : output variable (see below)
+* `dt` (mandatory) : time interval between outputs; not used for static Monte Carlo runs, where every output interval writes
+* `file_number` (optional) : the number of the next file written, which a restart file records so that a restarted run continues the numbering
 
-#### Output Variables
-In practice, the only Monte Carlo outputs that use this output interface are radiation moment quantities that are defined via cell averages.  The following options are available for the `variable` field of a single output block:
+#### Output variables
+The Monte Carlo outputs that use this interface are the radiation moments defined as cell averages, in one of three frames (see [[Frames and Polarization Conventions]]):
 
-* `mclab` : all of the Monte Carlo moments defined below in eulerian frame
-* `mccom` : all of the Monte Carlo moments defined below in comoving frame
-* `Ermc` : radiation energy density
-* `Frmc` : radiation flux vector
-* `Prmc` : radiation pressure tensor
+* `mclab` : energy density, flux vector and pressure tensor in the Eulerian (lab) frame: `Ermc`, `Frmc`, `Prmc`, each of which can also be requested alone
+* `mccom` : the same in the comoving frame of the gas: `Ermc0`, `Frmc0`, `Prmc0`
+* `mccoord` : the same in the coordinate basis: `Ermc_coord`, `Frmc_coord`, `Prmc_coord`
+* `mcscat` : the scattering mean intensity per frequency bin, `Jnu0`, `Jnu1`, ... with their statistical errors `Jnu0_err`, ...; the bins are set by `nf_scat`, `emin_scat` and `emax_scat` (eV) in the `<montecarlo>` block
 
-In addition, some variables may be output if the simulation is dynamically coupled. These are source terms corresponding to energy and momentum exchange.
+In a run coupled to the gas (`coupled = true`) the source terms can be written:
 
-* `mcsrc` : all of the Monte Carlo moments defined below in eulerian frame
-* `Cooling` : net radiative cooling in cell
-* `RadforceF` : radiation force computed by path legnth weightin
-* `RadforceS` : radiation force computed by change in momentum per scattering
+* `mcsrc` : all of the following
+* `Cooling` : net radiative cooling of each cell
+* `RadforceF` : radiation force from the path-length estimator, with its error `RadforceF_err`
+* `RadforceS` : radiation force from the momentum change per scattering
 
-Finally, the user can specify their own user radiation moments and functions for accumulating them in the problem generator:
+Finally, a problem generator can define its own radiation moments and the functions that accumulate them:
 
-* `uom` : dump with all user radiation moments
+* `uom` : dump of all user radiation moments
 
-#### Output Formats
-The following output formats are supported, although currently only VTK and HDF5 have been vetted to work with Monte Carlo outputs:
+A run with `nout > 1` writes the moments after each interval; `average_moments.py` combines them into one lower-noise estimate with the errors combined, or with the scatter between intervals as the error (see [[Monte Carlo Visualization]]).
+
+#### Output formats
+The following formats are supported, of which VTK and HDF5 have been vetted with Monte Carlo outputs:
 
 * History File (`file_type = hst`)*^
 * Formatted Table (`tab`)^
 * VTK (`vtk`)
 * HDF5 (`hdf5`)*
+* Restart (`rst`)*, for dynamic runs; see [[Dynamic Runs]]
 
 \* = parallel output
 
 \^ = Plain text with ASCII encoding
 
-Further description of these output formats can be found in the Athena++ documentations
+Further description of these output formats can be found in the Athena++ documentation.
 
 ### Monte Carlo specific outputs
-In addition to the general, mesh based outputs defined above, Athena++ supports several photon sample based outputs, which are implemented in the `MCOutput` class.  Currently, the following outputs are supported and requested by setting `file_type = `:
+In addition to the mesh-based outputs, the module supports photon-sample outputs, implemented in the `MCOutput` class and requested with `file_type` set to:
 
-* `list` : photon list -- list of properties from all escaping photon samples
-* `spec` : spectrum -- created by binning photon samples in energy and angle
-* `traj` : trajectory list -- list of properties tabulated along photon integrations (functionality currently disabled)
+* `phlist` : photon list, the properties of every escaping photon sample
+* `spec` : spectrum, photon samples binned in energy and angle
+* `traj` : trajectory list, properties tabulated along photon integrations (***currently non-functional***: the recording in the transport loop is switched off)
 
-These use Athena++ block output structure described above but each have unique block parameters owing to the different types of information they encode.  As with standard Athena++ outputs, multiple outputs of each type can be specified.  For example, one could request two separate spectrum outputs to photons leaving the domain along different boundaries.
+Each uses the `<output[n]>` block structure with its own parameters. Multiple outputs of each type can be specified, for example two spectra of the photons leaving through different boundaries.
 
-In post-processing mode photon samples are integrated until a requisite number (`nphot`) of photons have escaped, been absorbed, or otherwise destroyed.  For very large `nphot` this could mean that photons could run for many hours to days before completion.  Checkpointing of such runs can be accomplished by specifying the `nout` parameter in the `<montecarlo>` block (see [[The Input File]]).  For example `<output1>` has `file_type = spec` and `<job>/problem_id = MCtest`, specifying `nout = 10` will produce 10 output files named:
+A static run integrates `nphot` samples per interval and `nout` intervals, with every output written after each interval. For a long run this is the checkpointing: `<output1>` with `file_type = spec`, `<job>/problem_id = MCtest` and `nout = 10` produce
 ```
-   MCTest.out1.00000.spec
+   MCtest.out1.00000.spec
    ...
-   MCTest.out1.00009.spec
+   MCtest.out1.00009.spec
 ```
-`Spectrum` outputs are cumulative so that each file contains all photons run up until that point.  So generally only the last file needs to be retained.  In contrast, photon lists are **not cumulative** and each output must be added using the `joinlists.py` analysis tool (see [[Photon List Analysis]]).
+Spectrum outputs are cumulative, so each file contains all photons run up to that point and only the last need be kept. Photon lists are **not cumulative**: each file holds the escapers of its interval, and the analysis tools read the set together (see [[Photon List Analysis]]). The intervals are also the error estimate: the scatter between them is the error that holds whatever the weights did.
 
 #### `PhotonList`
-Tabulates photon properties for all samples leaving the domain.  By default, this includes the photon weight, position, energy, and direction.  Other variables can be included and are requested by setting the following block parameters:
-* `nuser` (optional) : number of Monte Carlo user variables to output.  Must be less than or equal to the number of user variables set in problem generator or it will return an error.  (default = `0`)
+Tabulates the properties of every sample leaving the domain: the weight, the position and time at exit, the energy, the direction, the Stokes parameters if polarized, and optionally user variables. Parameters:
+* `nuser` (optional) : number of Monte Carlo user variables to write; must not exceed the number the problem generator set (default = `0`)
+* `max_resident` (optional) : escaped photons buffered before a list is written to disk (default = `2000000`)
 
-A `PhotonList` output is useful for generating histograms of escaping photon properties. In particular, it can be used to generate spectra by binning photons based on energy and direction. A list can be more versatile than the spectrum output specified below in that one can change the energy and angle ranges, as well as bin numbers after the fact.  In contrast, such parameters are chosen at the start of the calculation for the `Spectrum` output. Furthermore, one can filter out photons based on different screening criteria.  For example, one may want to only plot the spectra of photons escaping from a specific subset of the domain surface (e.g. near the polar axis rather than the plane of a disk).
-
-A number of Python methods are available for analyzing `PhotonList` output files.  See [[Photon List Analysis]] for further details.  Note that when running parallel jobs, each process currently writes its own photon list.  Therefore, photon lists need to be combined after the fact using `jointlists.py`.  The primary drawback of `PhotonList` outputs are their file size, but they are generally not large compared to 3D HDF5 and VTK outputs commonly generated by Athena++.  They are stored as unformatted binary files with ascii headers ending in `.list`.
+A photon list is the versatile output: spectra at any binning, images, band luminosities and histograms are made from it after the run, and photons can be screened by any criterion, for instance by the boundary they left through. On a mesh whose inner radial boundary is an escape boundary the photons that fall into the hole are in the list with the rest, and a screen on the exit radius separates them; or the boundary can be set to `absorb`, which keeps them out. In parallel runs each rank writes its own list (see [[Using MPI]]). Lists are unformatted binary files with ASCII headers ending in `.list`, read by `athena_mc.py`.
 
 #### `Spectrum`
-Tabulates the counts or specific intensity from escaping photons samples as a function of energy, polar angle, and azimuthal angle.  `Spectrum` outputs are controlled by the following block parameters:
+Tabulates the specific intensity (or counts) of escaping photon samples as a function of energy, polar angle and azimuthal angle, binned during the run. Parameters:
 
-* `ne` (**mandatory**) : number of photon bins
-* `emin` (**mandatory**) : minimum photon energy bin (in eV)
-* `emax` (**mandatory**) : maximum photon energy bin (in eV)
-* `ncth` (optional) : number of polar angles bins (default = `8`)
-* `cthmin` (optional) : minimum cos(theta) where theta is polar angle (default = `0`)
-* `cthmax` (optional) : maximum cos(theta) where theta is polar angle (default = `1`)
-* `nphi` (optional) : number of polar angles bins (default = `8`)
+* `ne` (**mandatory**) : number of photon energy bins
+* `emin` (**mandatory**) : minimum photon energy (eV)
+* `emax` (**mandatory**) : maximum photon energy (eV)
+* `ncth` (optional) : number of polar angle bins (default = `8`)
+* `cthmin` (optional) : minimum cos(theta), theta the polar angle (default = `0`)
+* `cthmax` (optional) : maximum cos(theta) (default = `1`)
+* `nphi` (optional) : number of azimuthal angle bins (default = `8`)
 * `phimin` (optional) : minimum azimuthal angle (default = `0`)
 * `phimax` (optional) : maximum azimuthal angle (default = `2π`)
-* `polarized` (optional) : `true` output stokes q and u, `false` do not output stokes parameters (default = `true` if `polarized = true` in `<montecarlo>` block)
-* `xlog` (optional) : `true` photon energy is binned logarithmically, `false` photon energy is binned linearly (default = `true`)
-* `face` (optional) : only tabulate photon samples escaping through specific boundary. This is useful when tabulating multiple spectra corresponding to different surfaces of the simulation domain. Choices:
+* `polarized` (optional) : whether to tabulate the Stokes parameters (default: follows `polarized` in `<montecarlo>`)
+* `xlog` (optional) : `true` energy binned logarithmically, `false` linearly (default = `true`)
+* `face` (optional) : only tabulate samples escaping through one boundary: `none` (default, all boundaries), `inner_x1`, `outer_x1`, `inner_x2`, `outer_x2`, `inner_x3`, `outer_x3`
+* `x1min`, `x1max`, `x2min`, `x2max`, `x3min`, `x3max` (optional) : only tabulate samples escaping within this range of positions
+* `polar_axis` (optional) : `true` measure the direction angles against the polar (z) axis, `false` against the surface normal (default = `false`); only used in non-Cartesian coordinates. For a disk the polar axis is the meaningful choice, and `make_spectrum.py` bins against it by default, so set it here to compare the two (see [[Frames and Polarization Conventions]])
 
-    * `none` (default) : tabulated photons escaping from all valid boundaries
-    * `inner_x1` : tabulate photon samples escaping from inner x1 boundary
-    * `outer_x1` : tabulate photon samples escaping from outer x1 boundary
-    * `inner_x2` : tabulate photon samples escaping from inner x2 boundary
-    * `outer_x2` : tabulate photon samples escaping from outer x2 boundary
-    * `inner_x3` : tabulate photon samples escaping from inner x3 boundary
-    * `outer_x3` : tabulate photon samples escaping from outer x3 boundary
-
-* `x1min` (optional) : minimum x1 position which is tabulated
-* `x1max` (optional) : maximum x1 position which is tabulated
-* `x2min` (optional) : minimum x2 position which is tabulated
-* `x2max` (optional) : maximum x2 position which is tabulated
-* `x3min` (optional) : minimum x3 position which is tabulated
-* `x3max` (optional) : maximum x3 position which is tabulated
-* `polar_axis` (optional) : `true` compute direction angles relative to polar axis, `false` compute direction angles relative to surface normal (default = `false`). Only used with non-Cartesian coordinate systems
-
-`Spectrum` outputs are less versatile than `PhotonList` ouptputs as control parameters need to specified at the start of integration.  But, if one is confident that the optimal parameters are well understood, they still offer significant flexibility in choosing and binning samples while not requiring additional processing after the calculation has terminated. They also produce only a single file for each run (or checkpoint) which can be useful when running with a large number of MPI processes since each process writes its own `PhotonList` output file each checkpoint.
-
-`Spectrum` outputs are unformatted binary files with ascii headers that end in `.spec`.  Python methods for manipulating and plotting spectra are described in [[Spectrum Analysis and Plotting]].
+The internal spectrum is available in curved metrics as well, where the direction is taken in the normal observer's frame. `Spectrum` outputs are unformatted binary files with ASCII headers ending in `.spec`, one file per output; Python tools for them are described in [[Spectrum Analysis and Plotting]].
 
 #### `PhotonTrajectoryList`
 
-***Note: Trajectory Lists are currently non-functional.***
+***Note: trajectory lists are currently non-functional.***
 
-A `PhotonTrajectoryList` tabulates the position of photon for each integration step.  Since many steps can be taken, trajectory lists usually generate large files for large numbers of photons. Hence they are primarily used for testing or diagnostic purposes. Currently, they are controlled by the following block parameters:
-
-* `steplimit` (optional) : maximum number of steps to tabulate per photon sample (default = `10000`)
-* `nuser` (optional) : number of Monte Carlo user variables to output.  Must be less than or equal to the number of user variables set in problem generator or it will return an error.  (default = `0`)
-
-`PhotonTrajectoryList` outputs are unformatted binary files with ascii headers that end in `.traj`.
+A `PhotonTrajectoryList` tabulates the position of a photon at every integration step, for testing and diagnostics. Its parameters are `steplimit` (default `10000`), the maximum steps per sample, and `nuser` as for lists. The files end in `.traj`.

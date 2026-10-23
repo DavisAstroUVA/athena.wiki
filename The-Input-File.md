@@ -1,5 +1,5 @@
 ### Input File Format
-Athena++ requires an input file containing runtime parameters. Usually this file is given the name `athinput.<problem-name>`, where `<problem-name>` is an identifier of the problem. Sample input files are provided in `inputs/`.
+Athena++ requires an input file containing runtime parameters. Usually this file is given the name `athinput.<problem-name>`, where `<problem-name>` is an identifier of the problem. Sample input files are provided in `inputs/mc/`.
 
 Within the input file, parameters are grouped into named blocks, with the name of each block appearing on a single line within angle brackets, for example
 ```
@@ -15,9 +15,11 @@ parameter = value [# comments]
 ```
 White space after the parameter name, after the `=`, and before the `#` character is ignored. Everything after (and including) the `#` character is also ignored. Only one parameter value can appear per line. Comment lines (i.e. lines beginning with `#`) are allowed for documentation purposes. Both block names and parameter names are case sensitive.
 
+Any parameter can be overridden from the command line as `block/parameter=value`, for example `athena -i athinput.mctde montecarlo/nphot=1000000`. The parameter must already exist in the file for the override to apply.
+
 ### List of Input Blocks and Parameters
 
-The following is a list of the blocks and parameters used by the Monte Carlo module for steady state post processing.  A more complete description of MHD (etc.) related features can befound in the standard Athena++ documentation but time integration does not currently work when the `-mc` is used to configure the code.
+The following is a list of the blocks and parameters used by the Monte Carlo module. Static (post-processing) runs transport photons through a fixed fluid state; dynamic runs (`dynamic = true`) alternate hydrodynamic cycles with transport and apply the radiation source terms to the gas, see [[Dynamic Runs]]. A more complete description of the MHD features can be found in the standard Athena++ documentation.
 
 * `<comment>` (optional) : for documentation purposes
   * `problem` (optional) : problem description
@@ -25,53 +27,98 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
   * `configure` (optional) : suggested configuration parameters
 * `<job>` (**mandatory**)
   * `problem_id` (**mandatory**) : used in the output file names
-* `<output[n]>` (optional) : output information (`[n]` is an integer)
-  * `file_type` (**mandatory**) : file type (`vtk`, `hdf5`, `rst`, etc.; see [[Outputs]])
-  * `dt` (depends) : output interval in computing time
-  * `variable` (depends) : variable(s) to be output (see [[Outputs]])
+* `<output[n]>` (optional) : output information (`[n]` is an integer); see [[Outputs]] for the Monte Carlo output types `phlist`, `spec` and `traj` and their own parameters
+  * `file_type` (**mandatory**) : output format (`hdf5`, `vtk`, `rst`, `phlist`, `spec`, `traj`, etc.)
+  * `dt` (depends) : output interval in simulation time (dynamic runs)
+  * `variable` (depends) : variable(s) to be output
+  * `file_number` (optional) : number of the next file; written back on restart so that a restarted run continues the numbering
 * `<mesh>` (**mandatory**) : grid configuration
   * `nx1,nx2,nx3` (**mandatory**) : the number of cells in the x1, x2, x3 directions, respectively (`nx3=1` means 2D, `nx2=1` implies 1D)
   * `x1min,x1max`, etc. (**mandatory**) : positions of the minimum and maximum surfaces (i.e., the box size)
-  * `x1rat`, etc. (optional) : size ratio between neighboring cells in the given direction (see standard Athena++ documentation). Choices:
-    * `1.0` (*default*) : uniform coordinate spacing
-    * `-1.0` : user-defined mesh generation function
-    * `r`= positive Real  : size ratio fixed to `r`. Solver will raise a warning if `0.9 < r < 1.1` due to a possible loss in accuracy.
+  * `x1rat`, etc. (optional) : size ratio between neighboring cells in the given direction (see standard Athena++ documentation)
   * `ix1_mc_bc,ox1_mc_bc`, etc. (**mandatory**) : Monte Carlo boundary conditions (see [[Boundary Conditions]])
+  * The problem generators that read a snapshot can build the mesh from it instead: with `<montecarlo> grid_from_file` set to an athdf file, the mesh, its refinement and the fluid state come from the file and the `<mesh>` and `<meshblock>` sizes are taken from it (see [[Problem Generators]]).
+* `<meshblock>` (optional) : the block size for domain decomposition; a run needs at least as many blocks as MPI ranks (see [[Using MPI]])
 * `<hydro>` (**mandatory**) : parameters of hydrodynamics
   * `gamma` (**mandatory** for adiabatic EOS) : adiabatic index
-* `<coord>` (depends) : parameters for GR coordinate system
+* `<coord>` (depends) : parameters for GR coordinate systems
   * `m` (depends) : mass of black hole
   * `a` (depends) : spin of black hole
-* `<montecarlo>` (**mandatory**) : parameters for Monte Carlo transfer
-  * `nphot` (**mandatory**) : total number of photon samples to be run
-  * `iseed` (**mandatory**) : seed integer for pseudorandom numbers
-  * `nout` (optional) : number of times to run 'nphot' photon samples, outputing after each run (default = 1, see [[Outputs]])
-  * `equal_weight` (optional) : whether to assign nearly equal weights for photon emission (default = `false`)
-  * `scattering` (optional) : specifies mechanism for photon scattering (see [[Scattering]]). Choices:
-    * `none` (default) : photons will not be scattered
-    * `isotropic` : coherent isotropic scattering
-    * `thomson` : electron scattering in coherent, non-relativistic Thomson limit
-    * `compton` : electron scattering in incoherent, Compton limit
-    * `resonance` : resonance line scattering
-    * `user` : user scattering function will be provided in problem generator
-  * `absorption` (optional) : specifies absorption opacity (see [[Opacity]]), Choices:
-    * `none` (default) : photons will not be absorbed
-    * `freefree` : free-free absorption
-    * `user` : user abosrption function will be provided in problem generator
-  * `emission` (optional) : specifies mechanism for photon emission (see [[Emission]]). Choices:
-    * `none` : (default) no emission array is created
-    * `user` : create emission array (initialization function must be provided in problem generator)
-    * `freefree` : emission array and initialize it so that cell values correspond to free-free emissivity
-  * `polarized` (optional) : `true` polarized transfer and scattering, `false` unpolarized transfer and scattering (default = `false`)
-  * `boosts` (optional) : `true` transform to comoving frame for matter interaction, `false` do not distinguish between comvoing and lab frames (default = `false`)
-  * `raytrace` (optional) : `true` do not perform Monte Carlo sampling, `false` perform Monte Carlo sampling of scattering and absorption (default = `false`)
-  * `stepsize` (optional) : stepsize for geodesic integration (default = 1.0e-3)
-  * `varystep` (optional) : `true` step size scales to cell size, `false` step size is fixed (default = `false`)
-  * `boyerlindquist` (optional) : `true` use Boyer-Lindquist in place of Kerr-Schild, `false` use Kerr-Schild (default = `false`).  (Implemented because Athena++ does not have Boyer-Lindquist for general relativistic hydro.)
-  * `abs_method` (optional) : specifies method for handling absorption (see [[Radiation Transfer]]). Choices:
-    * `weight` (default) : geometrically reduce weight each scattering
-    * `prob` : terminate photon with probability depending on absorption to scattering ratio
-    * `tau` : handle absorption deterministically
-  * `minweight` (optional) : Minimum weight below which a photon sample is absorbed if `abs_weight = true` (default = `1.e-20`)
+* `<loadbalancing>` (optional) : the mesh's balancer, used by the Monte Carlo module to redistribute blocks by measured transport cost (see [[Load Balancing]])
+  * `balancer` : `automatic` balances on the measured cost; `default` leaves the layout alone
+  * `tolerance`, `interval`, `cost_file` : see [[Load Balancing]]
+* `<montecarlo>` (**mandatory**) : parameters for Monte Carlo transfer, listed below by topic
+* `<opacitytable>` (depends) : the opacity table and the two-band split, needed when `emission = table` or `absorption = table` (see [[Table Opacities]])
+* `<problem>` (optional) : problem-specific parameters, including the unit conversions the snapshot readers use (`rho_cgs`, `tgas_cgs`, `vel_cgs`, `l_cgs`, `tfloor_cgs`)
 
-* `<problem>` (optional) : problem-specific parameters
+### The `<montecarlo>` Block
+
+**Samples and seeds**
+* `nphot` (**mandatory**) : number of photon samples per output interval (a 64-bit integer, so values above 2^31 are allowed)
+* `iseed` (**mandatory**) : seed integer for pseudorandom numbers; each block derives its own stream from it (see [[Pseudo Random Numbers]])
+* `nout` (optional) : number of output intervals, each of `nphot` samples, with an output after each (default = `1`); the scatter between the intervals is the error estimate to trust (see [[Outputs]])
+* `weights` (optional) : how samples are allocated to cells and weighted (see [[Sampling and Weighting]]). Choices:
+  * `emission` (default) : cells drawn uniformly, the cell's emission in the weight
+  * `equal` : cells drawn in proportion to their emission, nearly equal weights
+  * `biased` : cells drawn in proportion to emission times an importance, with further keys `bias_mix`, `bias_energy`, `bias_energy_mix`
+* `minweight` (optional) : weight, relative to the emission scale, below which a sample plays Russian roulette (default = `1.e-20`)
+* `roulette` (optional) : survival probability of the roulette (default = `0.1`)
+* `wwin_top`, `wwin_bottom`, `wwin_max_split`, `wwin_energy`, `wwin_interp` (optional) : the weight window, splitting heavy samples and rouletting light ones (default off; see [[Sampling and Weighting]])
+* `stretch`, `stretch_taucell`, `stretch_bound` (optional) : path stretching (default `1`, off; see [[Sampling and Weighting]])
+
+**Physics**
+* `scattering` (optional) : specifies mechanism for photon scattering (see [[Scattering]]). Choices:
+  * `none` (default) : photons will not be scattered
+  * `isotropic` : coherent isotropic scattering
+  * `thomson` : electron scattering in the coherent, non-relativistic Thomson limit
+  * `compton` : electron scattering in the incoherent, Compton limit
+  * `resonance` : resonance line scattering
+  * `dust` : dust scattering
+  * `user` : user scattering function will be provided in problem generator
+* `absorption` (optional) : specifies absorption opacity (see [[Opacity]]). Choices:
+  * `none` (default) : photons will not be absorbed
+  * `freefree` : free-free absorption
+  * `dust` : dust absorption
+  * `table` : tabulated multigroup opacity (see [[Table Opacities]])
+  * `user` : user absorption function will be provided in problem generator
+* `emission` (optional) : specifies mechanism for photon emission (see [[Emission]]). Choices:
+  * `none` (default) : no emission array is created
+  * `user` : create emission array (initialization function must be provided in problem generator)
+  * `freefree` : emission array initialized to the free-free emissivity of each cell
+  * `blackbody` : blackbody emission
+  * `multi` : several emission types at once (see [[Emission]])
+  * `table` : tabulated multigroup emission (see [[Table Opacities]])
+* `emission_geometry` (optional) : `volume` (default) or `area`, and `emission_face` for emission from a boundary face (see [[Emission]])
+* `polarized` (optional) : `none` (default) unpolarized transfer, `linear` linear polarization (`true` is accepted), `circular` all four Stokes parameters
+* `boosts` (optional) : `true` transform to the comoving frame for matter interactions, `false` do not distinguish between comoving and lab frames (default = `false`)
+* `initialize_comoving` (optional) : `true` emit photons in the comoving frame of the cell, `false` in the lab frame (default = `true`)
+* `comptonio` (optional) : `1` (default) build the Compton cross-section table, `0` read it from `comptontable.out`, `2` build and write it (see [[Opacity]])
+* `abs_method` (optional) : specifies method for handling absorption (see [[Radiation Transfer]]). Choices:
+  * `weight` (default) : reduce the weight by the absorption share at each interaction
+  * `prob` : terminate the sample with probability equal to the absorption share
+  * `tau` : reduce the weight by exp(-alpha dl) along the path
+* `acceleration`, `accel_tau`, `accel_face_tau`, `accel_domain`, `accel_pmax`, `kgreens_file`, `accel_report` (optional) : the random-walk acceleration of optically thick cells (default off; see [[Random Walk Acceleration]])
+* `nf_scat`, `emin_scat`, `emax_scat` (depends) : number of frequency bins and their range (eV) for the scattering mean intensity written by the `mcscat` output (see [[Outputs]])
+
+**Transport**
+* `general_pusher` (optional) : `true` integrate geodesics in any coordinate system, `false` move cell by cell on straight lines where the coordinates allow (default = `false`; always true in GR, see [[Transport]])
+* `stepsize` (optional) : step of the geodesic integration (default = `1.0e-3`); with `varystep = true` a fraction of the cell size, which the general pusher needs in flat spacetime
+* `varystep` (optional) : `true` step size scales with cell size, `false` step size is fixed (default = `false`)
+* `mc_coord` (optional) : the Monte Carlo coordinate system where it differs from the configured one, `kerr_schild_cartesian` or `snake` (see [[Coordinate Systems]])
+* `boyerlindquist` (optional) : `true` use Boyer-Lindquist in place of Kerr-Schild coordinates (default = `false`; see [[General Relativity]])
+* `tmax` (optional) : maximum time a sample is followed, in code units (default: unlimited)
+* `max_resident_photons` (optional) : cap on the photons held on a rank at once; emission pauses when it is reached (default = `1000000`)
+* `rank_exchange` (optional) : `true` deliver photons to other ranks while transporting, `false` only between sweeps (default = `true`; see [[Using MPI]])
+
+**Dynamic runs** (see [[Dynamic Runs]])
+* `dynamic` (optional) : `true` couple the transport to the hydrodynamics (default = `false`)
+* `coupled` (optional) : apply the radiation source terms to the gas
+* `cadence` (optional) : run the transport every this many cycles (default = `1`)
+* `cadence_frac` (optional) : also run it when the held source would change a cell's energy by this fraction (default = `0`, off)
+
+**Load balancing** (see [[Load Balancing]])
+* `lb_initial`, `lb_check_interval`, `lb_check_fraction`, `lb_max_per_transport`, `lb_min_window`, `lb_min_gain`, `lb_partition`, `lb_cost_decay`, `lb_report`
+
+**Diagnostics**
+* `verbose` (optional) : print the per-transport report (default = `true`)
+* `checkscat` (optional) : warn about a sample after this many scatterings (default = `10000`)

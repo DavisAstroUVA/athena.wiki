@@ -12,16 +12,16 @@ Replace `swd8g` with your username. The `-X` flag is optional but enables X11 fo
 
 ## Getting the code onto Rivanna
 
-If you have a copy of the code on Pella, the easiest approach is to copy it over. From your home directory on Rivanna:
+Transfers cannot be started from Rivanna or Afton at present: a connection from there to Pella is refused, so every copy is initiated on Pella (or another machine) with Rivanna as the remote end. If you have a copy of the code on Pella, copy it over from a shell on Pella, from the parent of the `athena` directory:
 
 ```bash
-rsync -av swd8g@pella-gb1.astro.virginia.edu:/home/swd8g/athena .
+rsync -av athena swd8g@login.hpc.virginia.edu:
 ```
 
-Alternatively, use `scp -r` for small transfers:
+which puts it in your home directory on Rivanna. Alternatively, use `scp -r` for small transfers:
 
 ```bash
-scp -r swd8g@pella-gb1.astro.virginia.edu:/home/swd8g/athena .
+scp -r athena swd8g@login.hpc.virginia.edu:
 ```
 
 > **rsync vs scp:** For large transfers, prefer `rsync -av` — if the transfer is interrupted it will resume where it left off rather than starting over.
@@ -68,21 +68,11 @@ If successful, the binary will be at `bin/athena`.
 
 Always run jobs from your **scratch directory**, not your home directory. For example: `/scratch/swd8g/tde/test_01`.
 
-A typical run directory contains:
-
-```
-athinput.mctde
-comptontable.out
-out_opacity_table_nfreq64.txt
-tde_prim_l2.hdf5
-slurm.athena
-```
-
-Your runs may require a different set of files depending on the physics being used.
+The run directory holds the input file, the files it names (the snapshot and any tables), and the slurm script.
 
 ### Slurm script
 
-Example slurm scripts can be found at `/PellaShared/swd8g/monte_carlo`. A typical script looks like:
+A typical script looks like:
 
 ```bash
 #!/bin/bash
@@ -130,13 +120,13 @@ scancel 2848426
 
 ## Copying results back to Pella
 
-Analysis is generally easier on Pella. Copy output to your `/PellaShared` directory rather than your home directory (output files can be large). From the parent of the directory you want to copy:
+Analysis is generally easier on Pella. Copy output to your `/PellaShared` directory rather than your home directory (output files can be large). Since the transfer has to be started on Pella, run this from a shell on Pella, in the directory the results should land in:
 
 ```bash
-cd /scratch/swd8g/tde
-rsync -av test_01 swd8g@pella-gb1.astro.virginia.edu:/PellaShared/swd8g/mc_tde
+cd /PellaShared/swd8g/mc_tde
+rsync -av swd8g@login.hpc.virginia.edu:/scratch/swd8g/tde/test_01 .
 ```
 
 This creates `/PellaShared/swd8g/mc_tde/test_01` if it doesn't exist and copies all contents into it.
 
-> **Trailing slash gotcha:** `rsync -av test_01/` (with a trailing slash) copies the *contents* of `test_01` directly into the destination folder, rather than creating a subdirectory. Omit the trailing slash unless that is the behavior you want.
+> **Trailing slash gotcha:** a source ending in a slash (`.../test_01/`) copies the *contents* of `test_01` directly into the destination folder, rather than creating a subdirectory. Omit the trailing slash unless that is the behavior you want.

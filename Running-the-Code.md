@@ -1,25 +1,29 @@
-The executable binary file `bin/athena` is created after compilation. In order to start a simulation, you need to specify an input file (see also [[The Input File]]) corresponding to the problem generator specified in configuration.
+The executable `bin/athena` is created after compilation. To start a run, specify an input file (see [[The Input File]]) corresponding to the problem generator the code was configured with:
 
     athena -i athinput.example
 
-By default, all the output files are created in the current working directory. The code will output simulation progress and some diagnosis messages to stdout.
+By default all output files are created in the current working directory. The code writes its progress and a report after each transport interval to stdout: the samples emitted, escaped, absorbed and destroyed, the scatterings per sample, the effective sample count of the escapers, the timing (samples per wall second, CPU seconds per sample) and the peak memory per rank. Redirect it to a file; the analysis of a run starts from that report.
 
-For parallel simulations, see [[Using MPI]].
+For parallel runs, see [[Using MPI]]. A static run on a large snapshot can take hours; `nout > 1` writes the outputs after each interval, so an interrupted run keeps what it has done, and the intervals are the error estimate (see [[Outputs]]).
 
-### Command-Line Options
-A variety of command-line options have been implemented in Athena. The list of the options as well as the code configuration is given by the `-h` switch.
+### Command-line options
+The list of options as well as the code configuration is given by the `-h` switch:
 
     athena -h
 
 * `-h` : show the help message
 * `-i <file>` : specify an input file (default = athinput)
-* `-r <file>` : restart from a restarting file
-* `-d <directory>` : specify a run dir (default = current dir)
-* `-n` : test an input file and quit
+* `-r <file>` : restart from a restart file (dynamic runs; see [[Dynamic Runs]])
+* `-d <directory>` : specify a run directory (default = current directory)
+* `-n` : parse the input file and quit
 * `-c` : show configuration and quit
-* `-m <nproc>` : output mesh structure and quit (see standard Athena++ documentation)
-* `-t hh:mm:ss` : set wall time limit for final output
+* `-m <nproc>` : output the mesh structure and quit (see the standard Athena++ documentation)
+* `-t hh:mm:ss` : set a wall time limit, after which a dynamic run writes a final output and stops
 
-Note that not all of this functionality is currently supported with Monte Carlo.  For example, for the currently implemented post-processing mode, there is limited utility in restarts so it is not currently implemented.
+Any input parameter can be overridden on the command line as `block/parameter=value`, for example
 
+    athena -i athinput.mctde montecarlo/nphot=1000000 opacitytable/two_band=false
 
+The parameter must exist in the input file for the override to apply.
+
+Static runs are not restarted: each is complete in itself, and a longer run is more intervals or more samples. Dynamic runs restart from their restart files, with the random-number state of every block carried along.

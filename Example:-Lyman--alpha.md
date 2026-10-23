@@ -4,12 +4,11 @@ Here we present Lyman <var>&alpha;</var> transfer through a uniform isothermal s
 #### Obtaining the distribution
 If you have not already obtained a copy of the code, one can start by cloning it
 ```
-> git clone https://github.com/swdavis/athena.git
+git clone git@github.com:DavisAstroUVA/athena.git
 ```
-This will create a directory named `Athena` which contains the distribution.  All paths listed below start in this directory. You will also need to checkout the `monte_carlo` branch.
+This will create a directory named `athena` which contains the distribution. All paths listed below start in this directory. The Monte Carlo module is on the default branch, `main`.
 ```
-> cd athena
-> git checkout monte_carlo
+cd athena
 ```
 This distribution should have everything needed to perform the steps that follow.
 
@@ -23,9 +22,9 @@ configure = --prob=mc_sphere_lya -mc
 ```
 Note that these are the minimum requirements, but it is often useful to compile with `-mpi` to speed up calculations if use of MPI is an option.  If HDF5 outputs are being requested, one also uses `-hdf5`.  One may also need to provide `--hdf5_path` followed by the path to the HDF5 library. But, for this problem we are not requesting HDF5 outputs so we configure and then compile with
 ```
-> python configure.py --prob=mc_sphere_lya -mc -mpi
-> make clean
-> make all
+python configure.py --prob=mc_sphere_lya -mc -mpi
+make clean
+make all
 ```
 This produces the `bin/athena` file.  In order for this two work, we need to make sure the MPI libraries are in out current path, so one may need to call `module load mpi` or some equivalent depending on your system. Note that we do note set `--coord=spherical_polar` when configuring. In principle, the problem could be designed for spherical polar coordinates but we have instead chosen to configure the test problem do the run in Cartesian coordinates and terminate integration when the photon has crossed a radius. This means that we will have to provide a user defined function check the total displacement from the origin every time the photon sample has moved.  The advantage of this choice is that integration in Cartesian is faster and we do not need to worry about initializing the photon samples just off the origin to avoid dealing with the coordinate singularity at the origin.
 
@@ -99,7 +98,7 @@ These are the parameters controlling the run. `x0 = 0.` means the photon sample 
 #### Running the Code
 Now we can run the code with our modified problem generator.
 ```
-> mpirun -np 11 athena -i athinput.sphere_lya
+mpirun -np 11 athena -i athinput.sphere_lya
 ```
 This (of course) assumes that the `athena` binary has been copied to the current directory or is in the path.  This should take about a minute or less to run.  When finished, it will print some diagnostic output to the screen, including the wall clock time of the calculation and (currently) information about the number of escaping and absorbed photons, and the total number of scatterings.
 
@@ -120,25 +119,25 @@ sphlya.out1.proc9.00000.list
 #### Using the Output
 We first join the individual `PhotonList` output files into a single file:
 ```
-> python joinlists.py sphlya.out1 11 0 0 -rm
+python joinlists.py sphlya.out1 11 0 0 -rm
 ```
 `joinlists.py` can be found in the `vis/python/montecarlo` directory.  This deletes the original files and produces a single file named `sphlya.out3.list`. Now we want to use this list to make a `Spectrum`.  There are standard Python scripts for doing this in `vis/python/montecarlo` but these are (currently) calibrated towards continuum spectra.  To make a spectrum that will have units of Doppler widths on the horizontal axis, we use special purpose scripts found in `vis/python/montecarlo/problem_specific/sphere_lya`:
 ```
-> python make_lyaspec.py sphlya.out1.list 64 1.e4 10.
+python make_lyaspec.py sphlya.out1.list 64 1.e4 10.
 ```
 This generates a `Spectrum` file named `sphlya.out1.spec`.  The first three parameters are the input photon list file name, the number of spectral bins, and the temperature of the sphere, respectively.  The last parameter specifics that the bins should extend from `-10` to `10` Doppler widths. Finally, we plot the spectrum using
 ```
-> python plot_lya.py sphlya.out1.spec
+python plot_lya.py sphlya.out1.spec
 ```
 This produces an output file named `sphlya.out1.pdf` by default.  The default is linear in intensity but other option can be specified and can be seen by examine the script or running with the `--help` option.
 
 We can also use the `PhotonList` to make a plot of the escape time distribution.  This requires running
 ```
-> python make_escape_time.py sphlya.out1.list 64 0. 300.
+python make_escape_time.py sphlya.out1.list 64 0. 300.
 ```
 This bins the photons according to their escape time, with bins extending from 0 to 300 seconds. It produces an output file named `sphlya.out1.tdist` which is just a three column ascii file.  This can be plotted with
 ``` 
-> python plot_time.py sphlya.out1.tdist 
+python plot_time.py sphlya.out1.tdist 
 ```
 with the default input parameters plotting horizontal time axis in units of seconds.
 

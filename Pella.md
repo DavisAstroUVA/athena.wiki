@@ -7,14 +7,10 @@ Pella is a local departmental server. Jobs are run directly via MPI rather than 
 If you have not already cloned the repository, you need SSH key access to the private GitHub repo. If you have not set this up, request a copy of the code directly from Shane. To clone:
 
 ```bash
-git clone git@github.com:swdavis/athena.git
+git clone git@github.com:DavisAstroUVA/athena.git
 ```
 
-Then check out the appropriate branch if not `main` (at the time of writing, this will be `frame_transform` for most users):
-
-```bash
-git checkout frame_transform
-```
+The Monte Carlo module is on the default branch, `main`; development happens on short-lived branches that are merged into it, so there is no other branch to check out.
 
 ## Compiling
 
