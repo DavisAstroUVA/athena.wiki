@@ -116,4 +116,4 @@ A `PhotonTrajectoryList` tabulates the position of photon for each integration s
 * `steplimit` (optional) : maximum number of steps to tabulate per photon sample (default = `10000`)
 * `nuser` (optional) : number of Monte Carlo user variables to output.  Must be less than or equal to the number of user variables set in problem generator or it will return an error.  (default = `0`)
 
-`PhotonTrajectoryList` outputs are unformatted binary files with ascii headers that end in `.traj`. Python methods for manipulating and plotting trajectories are described in [[Trajectory Analysis and Plotting]]
+`PhotonTrajectoryList` outputs are unformatted binary files with ascii headers that end in `.traj`.

@@ -10,7 +10,6 @@
 * [[Outputs]]
   * [[Photon List Analysis]]
   * [[Spectrum Analysis and Plotting]]
-  * [[Trajectory Analysis and Plotting]]
   * [[Monte Carlo Visualization]]
 * [[Using MPI]]
 * [[General Relativity]]
