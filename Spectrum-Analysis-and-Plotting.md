@@ -1,7 +1,7 @@
 ### Spectra
 A brief description of the `Spectrum` output is provided in [[Outputs]]. At its core, a spectrum is a normalized, weighted histogram of the photon samples that escaped the domain: always binned in photon energy (or an equivalent variable, frequency or wavelength), and optionally in polar and azimuthal angle. A spectrum is either written by the code during the run (`file_type = spec`) or made after the run from photon lists, which is the usual way since the binning can be changed afterwards.
 
-The file is unformatted binary with an ASCII header giving the number of bins, the bin edges, the integration time, the coordinate system and the frame the angles refer to. Spectra are read and written as dictionaries by `athena_mc.py` in `vis/python/montecarlo/` (`read_spectrum`, `write_spectrum`), with the intensity in `spectrum['intensity']`, shaped (Stokes, phi bin, mu bin, energy bin), and the errors in `spectrum['errors']`.
+The file is unformatted binary with an ASCII header giving the number of bins, the bin edges, the integration time, the coordinate system and the frame the angles refer to. Spectra are read and written as dictionaries by `athena_mc` in `vis/python/montecarlo/` (`read_spectrum`, `write_spectrum`), with the intensity in `spectrum['intensity']`, shaped (Stokes, phi bin, mu bin, energy bin), and the errors in `spectrum['errors']`.
 
 #### Making spectra from lists
 `make_spectrum.py` bins list files into spectra:

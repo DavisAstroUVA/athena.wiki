@@ -1,7 +1,7 @@
 ### Images
 An image is a map of the escaping light as a distant observer sees it. Images are made after the run from photon lists (there is no in-run image output): each photon is placed in the image plane of an observer looking back along the photon's direction, at its impact parameter, the part of its position perpendicular to its direction, in the units of the list's positions. Observers are binned by the cosine of the inclination of the direction and photons by energy, so an image file holds a stack of images, one per inclination bin and energy bin, each with the surface brightness (erg/s per unit area per steradian of direction, and per Hz when there is more than one energy bin) and, for a polarized run, the Stokes planes Q, U and possibly V, stored summed like the intensity. The axes are the sky's, north up and east left: y toward the +z pole of the domain, x toward decreasing azimuth.
 
-The file is unformatted binary with an ASCII header giving the bin counts, the integration time and the unit of the positions, and ends in `.img`. Images are read and written as dictionaries by `athena_mc.py` (`read_image`, `write_image`), with the pixel values in `image['intensity']`.
+The file is unformatted binary with an ASCII header giving the bin counts, the integration time and the unit of the positions, and ends in `.img`. Images are read and written as dictionaries by `athena_mc` (`read_image`, `write_image`), with the pixel values in `image['intensity']`.
 
 #### Making images from lists
 `make_image.py` bins list files into images:

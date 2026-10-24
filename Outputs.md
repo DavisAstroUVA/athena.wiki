@@ -71,7 +71,7 @@ Tabulates the properties of every sample leaving the domain: the weight, the pos
 * `nuser` (optional) : number of Monte Carlo user variables to write; must not exceed the number the problem generator set (default = `0`)
 * `max_resident` (optional) : escaped photons buffered before a list is written to disk (default = `2000000`)
 
-A photon list is the versatile output: spectra at any binning, images, band luminosities and histograms are made from it after the run, and photons can be screened by any criterion, for instance by the boundary they left through. On a mesh whose inner radial boundary is an escape boundary the photons that fall into the hole are in the list with the rest, and a screen on the exit radius separates them; or the boundary can be set to `absorb`, which keeps them out. In parallel runs each rank writes its own list (see [[Using MPI]]). Lists are unformatted binary files with ASCII headers ending in `.list`, read by `athena_mc.py`.
+A photon list is the versatile output: spectra at any binning, images, band luminosities and histograms are made from it after the run, and photons can be screened by any criterion, for instance by the boundary they left through. On a mesh whose inner radial boundary is an escape boundary the photons that fall into the hole are in the list with the rest, and a screen on the exit radius separates them; or the boundary can be set to `absorb`, which keeps them out. In parallel runs each rank writes its own list (see [[Using MPI]]). Lists are unformatted binary files with ASCII headers ending in `.list`, read by `athena_mc`.
 
 #### `Spectrum`
 Tabulates the specific intensity (or counts) of escaping photon samples as a function of energy, polar angle and azimuthal angle, binned during the run. Parameters:
