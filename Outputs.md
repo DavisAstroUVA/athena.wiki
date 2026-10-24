@@ -87,9 +87,9 @@ Tabulates the specific intensity (or counts) of escaping photon samples as a fun
 * `phimax` (optional) : maximum azimuthal angle (default = `2π`)
 * `polarized` (optional) : whether to tabulate the Stokes parameters (default: follows `polarized` in `<montecarlo>`)
 * `xlog` (optional) : `true` energy binned logarithmically, `false` linearly (default = `true`)
-* `face` (optional) : only tabulate samples escaping through one boundary: `none` (default, all boundaries), `inner_x1`, `outer_x1`, `inner_x2`, `outer_x2`, `inner_x3`, `outer_x3`
+* `face` (optional) : the boundary whose normal the direction angles are measured against: `inner_x1`, `outer_x1`, `inner_x2`, `outer_x2`, `inner_x3`, `outer_x3`; by default none, and the angles are measured against the polar axis
 * `x1min`, `x1max`, `x2min`, `x2max`, `x3min`, `x3max` (optional) : only tabulate samples escaping within this range of positions
-* `polar_axis` (optional) : `true` measure the direction angles against the polar (z) axis, `false` against the surface normal (default = `false`); only used in non-Cartesian coordinates. For a disk the polar axis is the meaningful choice, and `make_spectrum.py` bins against it by default, so set it here to compare the two (see [[Frames and Polarization Conventions]])
+* `polar_axis` (optional) : `true` measures the direction angles against the polar (z) axis, `false` against the normal of `face`. The default is `true` without a `face` and `false` with one; `false` without a face is refused. Always `true` in Cartesian coordinates, which have no other axis. For a disk the polar axis is the meaningful choice, and `make_spectrum.py` bins against it by default, so the two then compare directly (see [[Frames and Polarization Conventions]])
 
 The internal spectrum is available in curved metrics as well, where the direction is taken in the normal observer's frame. `Spectrum` outputs are unformatted binary files with ASCII headers ending in `.spec`, one file per output; Python tools for them are described in [[Spectrum Analysis and Plotting]].
 

@@ -18,7 +18,7 @@ Problem generators contain problem-specific functions and variables: initial con
 | `mc_sph_tran`, `mc_sph_mom` | spherical transfer and moment tests |
 | `mc_geodesic`, `mc_geokerr`, `mc_geoimg`, `mc_geoimg_cart` | geodesic integration and imaging tests in Kerr spacetime |
 | `mc_gr_simple` | a simple GR test problem |
-| `mc_hotjupiter` | photoionization of a hot Jupiter atmosphere, a dynamic run with its own number-density hook and transport cadence (see [[Dynamic Runs]]) |
+| `mc_hotjupiter` | photoionization of a hot Jupiter atmosphere, a dynamic run with its own number-density hook and transport cadence; `ion_cadence` and `lya_cadence` in `<problem>` set the cadences of its emission types (see [[Dynamic Runs]]) |
 | `mc_dust` | dust scattering and absorption |
 
 #### The interfaces
