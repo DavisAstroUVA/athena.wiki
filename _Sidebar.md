@@ -35,6 +35,7 @@
 **Getting Started**
 
 * [[Example: Lyman  alpha]]
+* [[Example: Athena++ and AthenaK Post-processing]]
 * [[Tests]]
 
 **Programmer Guide**
