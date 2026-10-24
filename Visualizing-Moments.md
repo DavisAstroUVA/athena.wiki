@@ -1,10 +1,9 @@
-### Visualization Tools for Cell-Averaged Outputs
-Cell-averaged Monte Carlo radiation variables (the moments, the scattering mean intensity, the source terms; see [[Outputs]]) are written in the standard Athena++ output formats, most commonly HDF5 and VTK. The standard Athena++ wiki lists tools for reading and plotting these files: they can be opened in VisIt or read into Python with `athena_read.py` in `vis/python`.
+### Visualizing Moments
+The cell-averaged Monte Carlo outputs are written in the standard Athena++ formats, most commonly HDF5 and VTK (see [[Outputs]]). "Moments" here means first the moments of the radiation field, the energy density, flux and pressure tensor in each cell, but also every other quantity the code accumulates as a volume and time average within a cell: the scattering mean intensity, the coupled source terms, the force and its error. The standard Athena++ wiki lists tools for reading and plotting these files: they can be opened in VisIt or read into Python with `athena_read.py` in `vis/python`.
+
+This page will grow when the `plot_sim.py` functionality is brought into the module's tools.
 
 For Monte Carlo variables on spherical-polar grids, `plot_spherical.py` and `plot_spherical_function.py` in `vis/python/montecarlo` plot slices of a variable, or of a function of several variables, with the additional options `--rnorm` and `--vnorm` to rescale the radius and the plotted quantity, since Monte Carlo outputs are in cgs while the hydrodynamic simulation they post-process is in code units. `plot_spherical_function.py` takes a flag naming a function defined in the file; adding a function follows the examples there.
 
 #### Combining the intervals of a run
 A run with `nout > 1` writes the moments after each interval. `average_moments.py` combines those files into one lower-noise estimate: the values are averaged, the `*_err` variables combine in quadrature and are divided by the number of intervals, and the output file inherits the format of the first input, so nothing has to be kept in step with the output code. With `--empirical` it writes a second file whose error slots hold the scatter between the intervals instead, which assumes nothing about correlations along a photon's path and is the only error estimate for `mclab`, `mccom`, `mccoord` and `mcsrc`, which carry none of their own. The scattering moments `Jnu*` and the flux force `RadforceF` carry their own errors, built so that the correlated steps of one photon in one cell count as one sample.
-
-#### Images
-Images of the escaping light are made from photon lists rather than from the mesh: `make_image.py` bins each photon by its impact parameter for a distant observer along its direction, in bins of inclination and energy, and `plot_image.py` draws the result; the notebook `analyze_images.ipynb` does both (see the notebooks section of [[Photon List Analysis]]).

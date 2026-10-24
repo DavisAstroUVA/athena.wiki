@@ -16,7 +16,7 @@ and a run on two ranks twenty files. Each file holds the escapers of its rank in
 The tools take any number of list files, group them by run and output interval, sum the ranks of an interval, and treat each interval as one estimate:
 
 * `make_spectrum.py NX XMIN XMAX LIST... [--xunit kev] [--yerror] [--combine]` bins the photons into a spectrum per interval (`<base>.<interval>.spec`), or with `--combine` averages the intervals weighted by their durations into `<base>.spec`; `--nmu`, `--nphi` and `--anglebin` bin in angle. See [[Spectrum Analysis and Plotting]].
-* `make_image.py` bins the photons by their impact parameter for a distant observer, in bins of inclination and energy, into an image file (`.img`); `plot_image.py` plots it.
+* `make_image.py` bins the photons by their impact parameter for a distant observer, in bins of inclination and energy, into an image file (`.img`); `plot_image.py` plots it. See [[Image Analysis and Plotting]].
 * `band_luminosity.py RUNDIR [RUNDIR2] --base problem.out1 --bands 0.1 0.3 1 3 10` prints the luminosity of each band for every interval, the mean and the standard error from the scatter between intervals, and with a second run the ratio of the two with that error. Its total column includes every photon, which catches a few samples with absurd energies that no band sees.
 * `scattering_histogram.py` shows the distribution of the per-photon scattering count, read from the user variable the generator copied it into (`--nscat-col`), which in a resonant-line run is where the cost goes.
 * `family_stats.py` groups the escapers of a weight-window run by their birth photon and prints the photon-level and family-level effective counts.

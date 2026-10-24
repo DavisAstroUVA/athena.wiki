@@ -15,7 +15,8 @@
 * [[Outputs]]
   * [[Photon List Analysis]]
   * [[Spectrum Analysis and Plotting]]
-  * [[Monte Carlo Visualization]]
+  * [[Image Analysis and Plotting]]
+  * [[Visualizing Moments]]
 * [[General Relativity]]
 
 **Physics**

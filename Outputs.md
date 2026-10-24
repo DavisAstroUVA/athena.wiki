@@ -32,7 +32,7 @@ Finally, a problem generator can define its own radiation moments and the functi
 
 * `uom` : dump of all user radiation moments
 
-A run with `nout > 1` writes the moments after each interval; `average_moments.py` combines them into one lower-noise estimate with the errors combined, or with the scatter between intervals as the error (see [[Monte Carlo Visualization]]).
+A run with `nout > 1` writes the moments after each interval; `average_moments.py` combines them into one lower-noise estimate with the errors combined, or with the scatter between intervals as the error (see [[Visualizing Moments]]).
 
 #### Output formats
 The following formats are supported, of which VTK and HDF5 have been vetted with Monte Carlo outputs:
