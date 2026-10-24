@@ -6,7 +6,7 @@ The file is unformatted binary with an ASCII header giving the number of bins, t
 #### Making spectra from lists
 `make_spectrum.py` bins list files into spectra:
 ```
-python make_spectrum.py 100 0.1 40. problem.out1.proc*.0000?.list --xunit kev --nmu 8 --nphi 1 --yerror --combine
+python -m make_spectrum 100 0.1 40. problem.out1.proc*.0000?.list --xunit kev --nmu 8 --nphi 1 --yerror --combine
 ```
 This reads every list of the run, sums the ranks of each output interval into one spectrum with 100 logarithmic bins from 0.1 to 40 keV, 8 bins in <var>&mu;</var> (the cosine of the polar angle) and one in azimuth, with the per-bin statistical errors, and with `--combine` averages the intervals weighted by their durations into `problem.out1.spec`; without `--combine` each interval becomes `problem.out1.<interval>.spec`, for looking at the variation between intervals. Other options: `--xunit ev|kev|nu|lambda`, `--linearx`, `--mumin`, `--mumax`, `--phimin`, `--phimax`, `--anglebin cartesian|spherical|hybrid` (which axis the angle is measured against, see [[Frames and Polarization Conventions]]), `--screen NAME` to leave photons out (see [[Photon List Analysis]]), `--family-cols T E` for family-level errors in weight-window runs, `--calclum` to print each interval's luminosity, `--nproc N` to read the files of an interval in N processes (see [[Photon List Analysis]]), and `--outfile`. The full list comes from `--help`.
 
@@ -15,8 +15,8 @@ This reads every list of the run, sums the ranks of each output interval into on
 #### Plotting
 `plot_spectrum.py` draws one or more spectra on one set of axes:
 ```
-python plot_spectrum.py problem.out1.spec --xunit kev --ploterr
-python plot_spectrum.py run_a/problem.out1.spec run_b/problem.out1.spec --labels "run a" "run b" --xmin 0.01 --xmax 10
+python -m plot_spectrum problem.out1.spec --xunit kev --ploterr
+python -m plot_spectrum run_a/problem.out1.spec run_b/problem.out1.spec --labels "run a" "run b" --xmin 0.01 --xmax 10
 ```
 `--yunit nulnu|lnu|counts` picks the quantity, `--imu` and `--iphi` pick angle bins (`sum` integrates over the angle, `ave` averages over azimuth), `--rebinx N` merges bins, `--bbtemp` overlays a blackbody, and `--outfile` names the figure (the default is the first input's name with `.png`). The luminosity of each spectrum is printed.
 

@@ -1,5 +1,5 @@
 ### Photon Lists
-A brief description of the `PhotonList` output is provided in [[Outputs]]. It is a list of the properties of every photon sample that escaped: the weight, the position and time at exit, the energy, the direction, the Stokes parameters if the run was polarized, and any user variables the generator stored (`nuser`). The Python tools for lists live in `vis/python/montecarlo/`; put that directory on `PYTHONPATH` to use them.
+A brief description of the `PhotonList` output is provided in [[Outputs]]. It is a list of the properties of every photon sample that escaped: the weight, the position and time at exit, the energy, the direction, the Stokes parameters if the run was polarized, and any user variables the generator stored (`nuser`). The Python tools live in `vis/python/montecarlo/`. Put that directory and `vis/python` on `PYTHONPATH`, which lets your own scripts and notebooks `import athena_mc`, and run the tools from any directory by module name: `python -m make_spectrum ...`, `python -m plot_spectrum ...`. `PYTHONPATH` governs imports only, so `python make_spectrum.py` without the `-m` works only from inside that directory.
 
 A list file ends in `.list`. A run writes one file per rank and per output interval, named `<problem_id>.out<n>.proc<rank>.<interval>.list`; a serial run with `nout = 10` and `output2` a list writes
 ```

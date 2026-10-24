@@ -6,15 +6,15 @@ The file is unformatted binary with an ASCII header giving the bin counts, the i
 #### Making images from lists
 `make_image.py` bins list files into images:
 ```
-python make_image.py 20. 20. problem.out1.proc*.list --nx 64 --ny 64 --combine --ninc 4 --imin 0. --imax 1.
+python -m make_image 20. 20. problem.out1.proc*.list --nx 64 --ny 64 --combine --ninc 4 --imin 0. --imax 1.
 ```
 This reads every list of the run, sums the ranks of each output interval into one 64 by 64 pixel image from -20 to 20 in both directions (list units), with four inclination bins over the upper hemisphere, and with `--combine` averages the intervals weighted by their durations into `problem.out1.img`; without `--combine` each interval becomes `problem.out1.<interval>.img`. Other options: `--xmin` and `--ymin` for a plane not centred on the origin, `--ninc`, `--imin`, `--imax` (default 16 bins over -1 to 1, so the two hemispheres are separate), `--nen`, `--emin`, `--emax` for logarithmic energy bins in keV (default one bin over everything), `--unit` to record a unit for the axis labels, `--screen NAME` to leave photons out (see [[Photon List Analysis]]), `--calclum`, `--nproc N`, and `--outfile`. The full list comes from `--help`. The lists are grouped as for spectra (see [[Spectrum Analysis and Plotting]]), and `combine_spectra.py` has no image counterpart: images of several runs are combined with `athena_mc.add_images()`.
 
 #### Plotting
 `plot_image.py` draws one plane of an image:
 ```
-python plot_image.py problem.out1.img --iinc 3 --logc
-python plot_image.py problem.out1.img --iinc 3 --ie 1 --type polfrac --vmax 0.2 -p --step 4 -a
+python -m plot_image problem.out1.img --iinc 3 --logc
+python -m plot_image problem.out1.img --iinc 3 --ie 1 --type polfrac --vmax 0.2 -p --step 4 -a
 ```
 `--iinc` and `--ie` pick the inclination and energy bin (both default to 0; cos(inclination) increases with `--iinc`). `--type` chooses the quantity: `intensity` (default), a Stokes plane `q`, `u` or `v`, `polfrac` or `polangle` in degrees; the Stokes planes and the fraction are divided by the intensity pixel by pixel unless `--unnormalized`, which shows the polarized intensity instead. `--xmin`, `--xmax`, `--ymin`, `--ymax` zoom in; `-c` names the colormap (`twilight` suits the cyclic angle), `--vmin`, `--vmax`, `--vnorm` and `--logc` set the color scale (intensity defaults to five decades below its maximum; `polfrac` and `polangle` default to a minimum of 0, so `--logc` needs `--vmin` with them); `-p` draws the polarization direction as a bar in every `--step`'th pixel, with `-a` averaging the Stokes planes over each block of pixels rather than sampling one; `--outfile` names the figure. The polarization angle is referenced as on [[Frames and Polarization Conventions]].
 
