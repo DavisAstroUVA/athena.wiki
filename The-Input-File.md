@@ -32,6 +32,7 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
   * `dt` (depends) : output interval in simulation time (dynamic runs)
   * `variable` (depends) : variable(s) to be output
   * `file_number` (optional) : number of the next file; written back on restart so that a restarted run continues the numbering
+  * for an `mcscat` output: `ne`, `emin`, `emax` (eV), the bins of the scattering mean intensity it writes (see [[Outputs]])
 * `<mesh>` (**mandatory**) : grid configuration
   * `nx1,nx2,nx3` (**mandatory**) : the number of cells in the x1, x2, x3 directions, respectively (`nx3=1` means 2D, `nx2=1` implies 1D)
   * `x1min,x1max`, etc. (**mandatory**) : positions of the minimum and maximum surfaces (i.e., the box size)
@@ -44,10 +45,10 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
 * `<coord>` (depends) : parameters for GR coordinate systems
   * `m` (depends) : mass of black hole
   * `a` (depends) : spin of black hole
-* `<loadbalancing>` (optional) : the mesh's balancer, used by the Monte Carlo module to redistribute blocks by measured transport cost (see [[Load Balancing]])
-  * `balancer` : `automatic` balances on the measured cost; `default` leaves the layout alone
-  * `tolerance`, `interval`, `cost_file` : see [[Load Balancing]]
 * `<montecarlo>` (**mandatory**) : parameters for Monte Carlo transfer, listed below by topic
+* `<sampling>` (optional) : how samples are allocated and weighted, the roulette, the weight window and path stretching (see [[Sampling and Weighting]])
+* `<loadbalancing>` (optional) : the mesh's balancer and the module's checks that drive it (see [[Load Balancing]])
+* `<randomwalk>` (optional) : the random-walk acceleration of optically thick cells (see [[Random Walk Acceleration]])
 * `<opacitytable>` (depends) : the opacity table and the two-band split, needed when `emission = table` or `absorption = table` (see [[Table Opacities]])
 * `<problem>` (optional) : problem-specific parameters, including the unit conversions the snapshot readers use (`rho_cgs`, `tgas_cgs`, `vel_cgs`, `l_cgs`, `tfloor_cgs`)
 
@@ -57,14 +58,6 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
 * `nphot` (**mandatory**) : number of photon samples per output interval (a 64-bit integer, so values above 2^31 are allowed)
 * `iseed` (**mandatory**) : seed integer for pseudorandom numbers; each block derives its own stream from it (see [[Pseudo Random Numbers]])
 * `nout` (optional) : number of output intervals, each of `nphot` samples, with an output after each (default = `1`); the scatter between the intervals is the error estimate to trust (see [[Outputs]])
-* `weights` (optional) : how samples are allocated to cells and weighted (see [[Sampling and Weighting]]). Choices:
-  * `emission` (default) : cells drawn uniformly, the cell's emission in the weight
-  * `equal` : cells drawn in proportion to their emission, nearly equal weights
-  * `biased` : cells drawn in proportion to emission times an importance, with further keys `bias_mix`, `bias_energy`, `bias_energy_mix`
-* `minweight` (optional) : weight, relative to the emission scale, below which a sample plays Russian roulette (default = `1.e-20`)
-* `roulette` (optional) : survival probability of the roulette (default = `0.1`)
-* `wwin_top`, `wwin_bottom`, `wwin_max_split`, `wwin_energy`, `wwin_interp` (optional) : the weight window, splitting heavy samples and rouletting light ones (default off; see [[Sampling and Weighting]])
-* `stretch`, `stretch_taucell`, `stretch_bound` (optional) : path stretching (default `1`, off; see [[Sampling and Weighting]])
 
 **Physics**
 * `scattering` (optional) : specifies mechanism for photon scattering (see [[Scattering]]). Choices:
@@ -97,8 +90,6 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
   * `weight` (default) : reduce the weight by the absorption share at each interaction
   * `prob` : terminate the sample with probability equal to the absorption share
   * `tau` : reduce the weight by exp(-alpha dl) along the path
-* `acceleration`, `accel_tau`, `accel_face_tau`, `accel_domain`, `accel_pmax`, `kgreens_file`, `accel_report` (optional) : the random-walk acceleration of optically thick cells (default off; see [[Random Walk Acceleration]])
-* `nf_scat`, `emin_scat`, `emax_scat` (depends) : number of frequency bins and their range (eV) for the scattering mean intensity written by the `mcscat` output (see [[Outputs]])
 
 **Transport**
 * `general_pusher` (optional) : `true` integrate geodesics in any coordinate system, `false` move cell by cell on straight lines where the coordinates allow (default = `false`; always true in GR, see [[Transport]])
@@ -116,9 +107,26 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
 * `cadence` (optional) : run the transport every this many cycles (default = `1`)
 * `cadence_frac` (optional) : also run it when the held source would change a cell's energy by this fraction (default = `0`, off)
 
-**Load balancing** (see [[Load Balancing]])
-* `lb_initial`, `lb_check_interval`, `lb_check_fraction`, `lb_max_per_transport`, `lb_min_window`, `lb_min_gain`, `lb_partition`, `lb_cost_decay`, `lb_report`
-
 **Diagnostics**
 * `verbose` (optional) : print the per-transport report (default = `true`)
 * `checkscat` (optional) : warn about a sample after this many scatterings (default = `10000`)
+
+### The `<sampling>` Block
+See [[Sampling and Weighting]] for what each does.
+* `weights` (optional) : how samples are allocated to cells and weighted. Choices:
+  * `emission` (default) : cells drawn uniformly, the cell's emission in the weight
+  * `equal` : cells drawn in proportion to their emission, nearly equal weights
+  * `biased` : cells drawn in proportion to emission times an importance, with further keys `bias_mix`, `bias_energy`, `bias_energy_mix`
+* `minweight` (optional) : weight, relative to the emission scale, below which a sample plays Russian roulette (default = `1.e-20`)
+* `roulette` (optional) : survival probability of the roulette (default = `0.1`)
+* `window_top`, `window_bottom`, `window_max_split`, `window_energy`, `window_interp` (optional) : the weight window, splitting heavy samples and rouletting light ones (default off)
+* `stretch`, `stretch_taucell`, `stretch_bound` (optional) : path stretching (default `1`, off)
+
+### The `<loadbalancing>` Block
+The mesh's own keys `balancer`, `tolerance`, `interval` and `cost_file`, and the module's `initial`, `check_interval`, `check_fraction`, `max_per_transport`, `min_window`, `min_gain`, `partition`, `cost_decay`, `report`, `test_repack` and `test_costs`; see [[Load Balancing]].
+
+### The `<randomwalk>` Block
+`enable`, `domain`, `tau`, `face_tau`, `pmax`, `kgreens_file`, `report`; see [[Random Walk Acceleration]].
+
+### Keys that moved
+The keys of the three blocks above, and the bins of the `mcscat` output, used to be read from `<montecarlo>` (as `lb_*`, `accel_*`, `wwin_*`, `nf_scat` and so on). A run that still sets one of them there stops at start-up with a message naming the block and key it is now read from, so an old input file cannot be silently misread.

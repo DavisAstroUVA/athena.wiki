@@ -19,7 +19,7 @@ The Monte Carlo outputs that use this interface are the radiation moments define
 * `mclab` : energy density, flux vector and pressure tensor in the Eulerian (lab) frame: `Ermc`, `Frmc`, `Prmc`, each of which can also be requested alone
 * `mccom` : the same in the comoving frame of the gas: `Ermc0`, `Frmc0`, `Prmc0`
 * `mccoord` : the same in the coordinate basis: `Ermc_coord`, `Frmc_coord`, `Prmc_coord`
-* `mcscat` : the scattering mean intensity per frequency bin, `Jnu0`, `Jnu1`, ... with their statistical errors `Jnu0_err`, ...; the bins are set by `nf_scat`, `emin_scat` and `emax_scat` (eV) in the `<montecarlo>` block
+* `mcscat` : the scattering mean intensity per frequency bin, `Jnu0`, `Jnu1`, ... with their statistical errors `Jnu0_err`, ...; the bins are set in the output's own block by `ne`, `emin` and `emax` (eV), as a spectrum output sets its bins
 
 In a run coupled to the gas (`coupled = true`) the source terms can be written:
 

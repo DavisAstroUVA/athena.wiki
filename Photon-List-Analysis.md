@@ -28,6 +28,8 @@ def inner(phots):
 ```
 used as `make_spectrum.py ... --screen inner`.
 
+**Several processes.** `make_spectrum.py`, `make_image.py` and `band_luminosity.py` take `--nproc N` and read the files of each interval in N processes, each summing its share. The files are independent until the sum, so the result is the serial one to round-off, and the saving is bounded by the number of files per interval, by the disk, and by the cores free on the machine. With `--nproc` the per-chunk progress lines are not printed.
+
 #### Joining lists
 `joinlists.py` joins the per-rank files into one list per run, or with `--multiout` one per interval, streaming the data and correcting the header totals. The spectrum and image tools read sets of files directly, so joining is only needed when a single file is wanted for its own sake.
 
