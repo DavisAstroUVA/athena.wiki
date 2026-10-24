@@ -22,7 +22,7 @@ python plot_spectrum.py run_a/problem.out1.spec run_b/problem.out1.spec --labels
 
 `plot_polarization.py` draws a polarized spectrum in three panels: the intensity over the polarization fraction and angle (`--panels fracangle`, the default) or over Q/I and U/I (`--panels qu`). A polarization angle of 0 degrees is polarization parallel to the projected z axis of the domain, ±90 degrees perpendicular to it; see [[Frames and Polarization Conventions]]. `--ffile`, `--fnorm` and `--fcompute` overlay the Feautrier solution of a Thomson atmosphere for the atmosphere tests.
 
-Both plotting scripts expose `parse_args(argv)`, `make_figure(args)` and `main(args)`, and the notebook `analyze_spectra.ipynb` drives them from parameter dictionaries through `mc_cli.argv_from()`, so that a notebook adds no second interface.
+Both plotting scripts expose `parse_args(argv)`, `make_figure(args)` and `main(args)`, which is how the notebook `analyze_spectra.ipynb` makes and plots spectra in one place from parameter dictionaries; see the notebooks section of [[Photon List Analysis]].
 
 #### Which error to quote
 The per-bin errors are sample estimates from the weights of the contributing photons, honest where the effective count in a bin is large. Where a few heavy samples dominate a bin, they are biased low; the scatter between the intervals of a `nout > 1` run (the per-interval spectra, or `band_luminosity.py`) is the error that holds regardless.
