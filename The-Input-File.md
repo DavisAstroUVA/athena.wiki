@@ -49,6 +49,7 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
 * `<sampling>` (optional) : how samples are allocated and weighted, the roulette, the weight window and path stretching (see [[Sampling and Weighting]])
 * `<loadbalancing>` (optional) : the mesh's balancer and the module's checks that drive it (see [[Load Balancing]])
 * `<randomwalk>` (optional) : the random-walk acceleration of optically thick cells (see [[Random Walk Acceleration]])
+* `<ddmc>` (optional) : discrete diffusion Monte Carlo in optically thick cells (see [[Discrete Diffusion]])
 * `<opacitytable>` (depends) : the opacity table and the two-band split, needed when `emission = table` or `absorption = table` (see [[Table Opacities]])
 * `<problem>` (optional) : problem-specific parameters, including the unit conversions the snapshot readers use (`rho_cgs`, `tgas_cgs`, `vel_cgs`, `l_cgs`, `tfloor_cgs`)
 
@@ -128,5 +129,8 @@ The mesh's own keys `balancer`, `tolerance`, `interval` and `cost_file`, and the
 ### The `<randomwalk>` Block
 `enable`, `domain`, `tau`, `face_tau`, `pmax`, `kgreens_file`, `report`; see [[Random Walk Acceleration]].
 
+### The `<ddmc>` Block
+`enable`, `tau`, `emergence`, `report`; see [[Discrete Diffusion]].
+
 ### Keys that moved
-The keys of the three blocks above, and the bins of the `mcscat` output, used to be read from `<montecarlo>` (as `lb_*`, `accel_*`, `wwin_*`, `nf_scat` and so on). A run that still sets one of them there stops at start-up with a message naming the block and key it is now read from, so an old input file cannot be silently misread.
+The keys of the `<sampling>`, `<loadbalancing>` and `<randomwalk>` blocks, and the bins of the `mcscat` output, used to be read from `<montecarlo>` (as `lb_*`, `accel_*`, `wwin_*`, `nf_scat` and so on). A run that still sets one of them there stops at start-up with a message naming the block and key it is now read from, so an old input file cannot be silently misread.

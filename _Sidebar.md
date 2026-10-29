@@ -29,6 +29,7 @@
   * [[Table Opacities]]
   * [[Transport]]
   * [[Random Walk Acceleration]]
+  * [[Discrete Diffusion]]
   * [[Sampling and Weighting]]
   * [[Frames and Polarization Conventions]]
 

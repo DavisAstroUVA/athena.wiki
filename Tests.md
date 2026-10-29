@@ -47,14 +47,20 @@ python sphpol.py [--workdir DIR] [--path /path/to/athena]
 **Compton scattering in a uniform sphere** against the Kompaneets Green's function: escapers in bins of the Compton parameter, escape paths against the diffusion first-passage distributions, and the spectrum against their convolution; `--absorption freefree` adds the free-free survival, `--accel` turns the random-walk acceleration on (`--prob=mc_sphere_isoth -mc`):
 ```bash
 cd tst/montecarlo/sphere_compton
-python sphere_compton.py --run --workdir DIR [--tau 15 --x0 1 --theta 2e-3] [--template ../../../inputs/mc/athinput.sphere_compton_grid --nx 8] [--accel --kgreens TABLE.bin]
+python sphere_compton.py --run --workdir DIR [--tau 15 --x0 1 --theta 2e-3] [--template ../../../inputs/mc/athinput.sphere_compton_grid --nx 8] [--accel --kgreens TABLE.bin] [--ddmc]
 ```
 Beside it, `kgreens_port_check.py` holds the C++ Green's-function sampler to the Python one at round-off, and `test_kompaneets_greens.py` and `check_table.py` test the solver and a table.
+
+**Discrete diffusion**: the lattice against its own exact first-passage solution on a cube that fills the mesh (PASS/FAIL) and against the analog run; the sphere and atmosphere drivers take `--ddmc [--ddmc-tau T --emergence asymptotic|isotropic]` and are compared against their analog runs (`--prob=mc_sphere_isoth -mc -mpi`):
+```bash
+cd tst/montecarlo/sphere_compton
+python ddmc_cube.py --path /path/to/athena --workdir DIR [--nx 16 --tau 40 --mb 8 --mcranks 4]
+```
 
 **Stratified disk atmosphere in spherical polar** against Feautrier, with either pusher: the end-to-end gate (`--prob=mc_isoth --coord=spherical_polar -mc -mpi`):
 ```bash
 cd tst/montecarlo/disk_atmosphere
-python disk_atmosphere.py [--general-pusher] [--nphot N] [--nstep 3] [--mcranks N] [--path /path/to/athena]
+python disk_atmosphere.py [--general-pusher] [--nphot N] [--nstep 3] [--mcranks N] [--ddmc] [--path /path/to/athena]
 ```
 
 **Table opacities** (`--prob=mc_readhdf -mc -mpi -hdf5` with the small snapshot in `~/mc_test/read_hdf5`, `--prob=mc_readhdf_gr --coord=gr_user -g -mc -mpi -hdf5` with the synthetic Kerr-Schild torus of `make_ks_snapshot.py`, or `--prob=mc_isoth_opac -mc -mpi -hdf5` for the box and atmosphere tests); see [[Table Opacities]] for what each checks:
