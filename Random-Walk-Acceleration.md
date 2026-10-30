@@ -17,7 +17,7 @@ With coherent scattering the energy is unchanged and the survival over the path 
 | `tau` | 20 | cell optical half-width (cell domain) or face distance (sphere) a step needs |
 | `face_tau` | 5 | cell domain: a photon closer than this to a face scatters normally |
 | `pmax` | 0 | cap the time budget where the domain survival has fallen to this; 0 is no cap |
-| `kgreens_file` | | the Kompaneets quantile table; required with Compton scattering |
+| `kgreens_file` | | the Kompaneets quantile table; required with Compton scattering, and read by the lattice of [[Discrete Diffusion]] too, from either block |
 | `report` | false | histogram the analog scatterings by the optical half-width of their cell |
 
 The report prints, per transport, the steps taken, the scatterings their paths stand for, and the declines by reason; with `report`, the histogram that says how much of a run's work a step confined to one cell can reach. On the hard X-ray binary that histogram put 9% of the scatterings in cells thick enough to step in and 60% in cells of one to sixteen mean free paths, so the in-cell step is a correctness result there rather than a saving, and each attempt under the general pusher costs a tetrad and two transforms. A region step over several cells is the saving that remains to be built; `doc/monte_carlo/compton_mrw_plan.md` records it.
