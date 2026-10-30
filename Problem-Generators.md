@@ -11,7 +11,7 @@ Problem generators contain problem-specific functions and variables: initial con
 | `mc_disksim` | a disk simulation read from VTK snapshots |
 | `mc_isoth`, `mc_isoth_gr`, `mc_isoth_mink` | isothermal atmospheres and boxes in flat spacetime, Kerr-Schild and Minkowski coordinates; the convergence and disk-atmosphere tests |
 | `mc_isoth_opac` | the same atmosphere or box with `emission = table` and `absorption = table`: the test bed of the table opacities |
-| `mc_sphere_isoth` | a uniform isothermal sphere on any Cartesian grid, point source or free-free emission, escape surface at `radius`: the Compton sphere test |
+| `mc_sphere_isoth` | a uniform isothermal sphere on any Cartesian grid, point source or free-free emission, escape surface at `radius`, at rest or moving (`velocity` along z, or `velocity_profile = hubble` for a homologous expansion with `velocity` at the surface): the Compton sphere test |
 | `mc_sphere_lya`, `mc_sphere_ion` | Lyman alpha escape from a uniform sphere (see [[Example: Lyman  alpha]]) and an ionized sphere |
 | `mc_snake`, `mc_snake_atm` | a uniform box and a stratified atmosphere in sheared snake coordinates; polarization transport tests |
 | `mc_poltest`, `mc_sphpol` | single-photon polarized transport tests in `gr_user` and spherical polar |

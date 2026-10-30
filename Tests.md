@@ -47,14 +47,15 @@ python sphpol.py [--workdir DIR] [--path /path/to/athena]
 **Compton scattering in a uniform sphere** against the Kompaneets Green's function: escapers in bins of the Compton parameter, escape paths against the diffusion first-passage distributions, and the spectrum against their convolution; `--absorption freefree` adds the free-free survival, `--accel` turns the random-walk acceleration on (`--prob=mc_sphere_isoth -mc`):
 ```bash
 cd tst/montecarlo/sphere_compton
-python sphere_compton.py --run --workdir DIR [--tau 15 --x0 1 --theta 2e-3] [--template ../../../inputs/mc/athinput.sphere_compton_grid --nx 8] [--accel --kgreens TABLE.bin] [--ddmc]
+python sphere_compton.py --run --workdir DIR [--tau 15 --x0 1 --theta 2e-3] [--template ../../../inputs/mc/athinput.sphere_compton_grid --nx 8] [--accel --kgreens TABLE.bin] [--ddmc] [--beta 0.1 --profile uniform|hubble --compare-to ANALOGDIR]
 ```
+With `--beta` the medium moves, uniformly along z or as a homologous expansion with β at the surface (`--profile hubble`), and the run is compared against the analog run of the same deck in `--compare-to`.
 Beside it, `kgreens_port_check.py` holds the C++ Green's-function sampler to the Python one at round-off, and `test_kompaneets_greens.py` and `check_table.py` test the solver and a table.
 
-**Discrete diffusion**: the lattice against its own exact first-passage solution on a cube that fills the mesh (PASS/FAIL) and against the analog run; the sphere and atmosphere drivers take `--ddmc [--ddmc-tau T --emergence asymptotic|isotropic]` and are compared against their analog runs (`--prob=mc_sphere_isoth -mc -mpi`):
+**Discrete diffusion**: the lattice against its own exact first-passage solution on a cube that fills the mesh (PASS/FAIL) and against the analog run, and with `--beta` the same cube in a moving medium against the analog run alone, which separates the lattice's interior from its interface; the sphere and atmosphere drivers take `--ddmc [--ddmc-tau T --emergence asymptotic|isotropic]` and are compared against their analog runs (`--prob=mc_sphere_isoth -mc -mpi`):
 ```bash
 cd tst/montecarlo/sphere_compton
-python ddmc_cube.py --path /path/to/athena --workdir DIR [--nx 16 --tau 40 --mb 8 --mcranks 4]
+python ddmc_cube.py --path /path/to/athena --workdir DIR [--nx 16 --tau 40 --mb 8 --mcranks 4] [--beta 0.1 --profile uniform|hubble]
 python ddmc_blocks.py --path /path/to/athena --workdir DIR [--mcranks 1 4 16 --checks blocks repack refinement]
 ```
 The second driver runs the lattice over blocks and ranks with photon conservation, the repack knob byte-identical on one rank, and a static refinement block against the analog run.
