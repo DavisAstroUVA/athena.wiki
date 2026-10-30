@@ -55,7 +55,9 @@ Beside it, `kgreens_port_check.py` holds the C++ Green's-function sampler to the
 ```bash
 cd tst/montecarlo/sphere_compton
 python ddmc_cube.py --path /path/to/athena --workdir DIR [--nx 16 --tau 40 --mb 8 --mcranks 4]
+python ddmc_blocks.py --path /path/to/athena --workdir DIR [--mcranks 1 4 16 --checks blocks repack refinement]
 ```
+The second driver runs the lattice over blocks and ranks with photon conservation, the repack knob byte-identical on one rank, and a static refinement block against the analog run.
 
 **Stratified disk atmosphere in spherical polar** against Feautrier, with either pusher: the end-to-end gate (`--prob=mc_isoth --coord=spherical_polar -mc -mpi`):
 ```bash

@@ -9,7 +9,7 @@ In the present build the scattering is Thomson, isotropic or Compton (`scatterin
 * `enable` : turn the lattice on (default `false`)
 * `tau` : a cell is a diffusion cell when its Thomson optical depth across its smallest width is at least this (default `3`; refused below `2`, where the conversion probability exceeds 1)
 * `emergence` : the direction distribution of a walker emerging as a photon, `asymptotic` (the emergent distribution of the diffusion limit, the default) or `isotropic` (default `asymptotic`)
-* `report` : print the lattice's counters after each transport and the histogram of the remaining analog scatterings by cell depth (default `false`)
+* `report` : print the lattice's counters after each transport and the histogram of the remaining analog scatterings by cell depth (default `false`); with `enable` off it still builds the mask and prints the diffusion cells and the share at level jumps, which is how a run that cannot enable the lattice measures its reach
 * `kgreens_file` : the Kompaneets quantile table, required with `scattering = compton`; read from here or from `<randomwalk>`
 
 A problem generator can keep cells off the lattice through the same `accel_mask` the random walk uses, filled over the ghost cells so neighbouring blocks agree; `mc_sphere_isoth` excludes the cells its escape surface cuts.
@@ -24,7 +24,7 @@ Diffusion cells accumulate the energy density by the time the walker spends in t
 
 #### Report
 
-With `report = true` each transport prints the number of diffusion cells, dwells and the scatterings they stood for, hops and hops through block faces, conversions at faces and at the start of a flight, returns at faces, emergences, releases (a walker whose cell stopped being a diffusion cell, which a dynamic run can do), budget stops, and conversion probabilities clamped at 1.
+With `report = true` each transport prints the number of diffusion cells, dwells and the scatterings they stood for, hops and hops through block faces, conversions at faces and at the start of a flight, returns at faces, emergences, releases (a walker whose cell stopped being a diffusion cell, which a dynamic run can do), budget stops, and conversion probabilities clamped at 1; the diffusion cells with a face to another refinement level, and the emergences through such faces, are counted apart, since every such face is a boundary face of the lattice.
 
 #### Accuracy and cost
 
