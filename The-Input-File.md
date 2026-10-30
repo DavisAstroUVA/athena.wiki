@@ -130,7 +130,7 @@ The mesh's own keys `balancer`, `tolerance`, `interval` and `cost_file`, and the
 `enable`, `domain`, `tau`, `face_tau`, `pmax`, `kgreens_file`, `report`; see [[Random Walk Acceleration]].
 
 ### The `<ddmc>` Block
-`enable`, `tau`, `emergence`, `report`, `kgreens_file`; see [[Discrete Diffusion]].
+`enable`, `tau`, `emergence`, `report`, `kgreens_file`, and for the Lyman alpha frequency lattice `line`, `line_temp`, `xmax`, `dx`, `core_width`; see [[Discrete Diffusion]].
 
 ### Keys that moved
 The keys of the `<sampling>`, `<loadbalancing>` and `<randomwalk>` blocks, and the bins of the `mcscat` output, used to be read from `<montecarlo>` (as `lb_*`, `accel_*`, `wwin_*`, `nf_scat` and so on). A run that still sets one of them there stops at start-up with a message naming the block and key it is now read from, so an old input file cannot be silently misread.

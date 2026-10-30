@@ -11,8 +11,8 @@ Problem generators contain problem-specific functions and variables: initial con
 | `mc_disksim` | a disk simulation read from VTK snapshots |
 | `mc_isoth`, `mc_isoth_gr`, `mc_isoth_mink` | isothermal atmospheres and boxes in flat spacetime, Kerr-Schild and Minkowski coordinates; the convergence and disk-atmosphere tests |
 | `mc_isoth_opac` | the same atmosphere or box with `emission = table` and `absorption = table`: the test bed of the table opacities |
-| `mc_sphere_isoth` | a uniform isothermal sphere on any Cartesian grid, point source or free-free emission, escape surface at `radius`, at rest or moving (`velocity` along z, or `velocity_profile = hubble` for a homologous expansion with `velocity` at the surface): the Compton sphere test |
-| `mc_sphere_lya`, `mc_sphere_ion` | Lyman alpha escape from a uniform sphere (see [[Example: Lyman  alpha]]) and an ionized sphere |
+| `mc_sphere_isoth` | a uniform isothermal sphere on any Cartesian grid, point source or free-free emission, escape surface at `radius`, at rest or moving (`velocity` along z, or `velocity_profile = homologous` for a homologous expansion with `velocity` at the surface): the Compton sphere test |
+| `mc_sphere_lya`, `mc_sphere_ion` | Lyman alpha escape from a uniform sphere (see [[Example: Lyman  alpha]]), or from a slab when the radius is pushed past a mesh one cell wide in two periodic directions; the medium is the cells whose centres lie inside the radius, the rest empty, so a multi-cell deck must set `<hydro> dfloor` and `pfloor` below the empty cells' density (the generator refuses the default floors); `velocity_profile = uniform` or `homologous` as `mc_sphere_isoth`; and an ionized sphere (`mc_sphere_ion`) |
 | `mc_snake`, `mc_snake_atm` | a uniform box and a stratified atmosphere in sheared snake coordinates; polarization transport tests |
 | `mc_poltest`, `mc_sphpol` | single-photon polarized transport tests in `gr_user` and spherical polar |
 | `mc_sph_tran`, `mc_sph_mom` | spherical transfer and moment tests |

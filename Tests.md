@@ -47,17 +47,25 @@ python sphpol.py [--workdir DIR] [--path /path/to/athena]
 **Compton scattering in a uniform sphere** against the Kompaneets Green's function: escapers in bins of the Compton parameter, escape paths against the diffusion first-passage distributions, and the spectrum against their convolution; `--absorption freefree` adds the free-free survival, `--accel` turns the random-walk acceleration on (`--prob=mc_sphere_isoth -mc`):
 ```bash
 cd tst/montecarlo/sphere_compton
-python sphere_compton.py --run --workdir DIR [--tau 15 --x0 1 --theta 2e-3] [--template ../../../inputs/mc/athinput.sphere_compton_grid --nx 8] [--accel --kgreens TABLE.bin] [--ddmc] [--beta 0.1 --profile uniform|hubble --compare-to ANALOGDIR]
+python sphere_compton.py --run --workdir DIR [--tau 15 --x0 1 --theta 2e-3] [--template ../../../inputs/mc/athinput.sphere_compton_grid --nx 8] [--accel --kgreens TABLE.bin] [--ddmc] [--beta 0.1 --profile uniform|homologous --compare-to ANALOGDIR]
 ```
-With `--beta` the medium moves, uniformly along z or as a homologous expansion with β at the surface (`--profile hubble`), and the run is compared against the analog run of the same deck in `--compare-to`.
+With `--beta` the medium moves, uniformly along z or as a homologous expansion with β at the surface (`--profile homologous`), and the run is compared against the analog run of the same deck in `--compare-to`.
 Beside it, `kgreens_port_check.py` holds the C++ Green's-function sampler to the Python one at round-off, and `test_kompaneets_greens.py` and `check_table.py` test the solver and a table.
 
 **Discrete diffusion**: the lattice against its own exact first-passage solution on a cube that fills the mesh (PASS/FAIL) and against the analog run, and with `--beta` the same cube in a moving medium against the analog run alone, which separates the lattice's interior from its interface; the sphere and atmosphere drivers take `--ddmc [--ddmc-tau T --emergence asymptotic|isotropic]` and are compared against their analog runs (`--prob=mc_sphere_isoth -mc -mpi`):
 ```bash
 cd tst/montecarlo/sphere_compton
-python ddmc_cube.py --path /path/to/athena --workdir DIR [--nx 16 --tau 40 --mb 8 --mcranks 4] [--beta 0.1 --profile uniform|hubble]
+python ddmc_cube.py --path /path/to/athena --workdir DIR [--nx 16 --tau 40 --mb 8 --mcranks 4] [--beta 0.1 --profile uniform|homologous]
 python ddmc_blocks.py --path /path/to/athena --workdir DIR [--mcranks 1 4 16 --checks blocks repack refinement]
 ```
+
+**The frequency lattice** (`<ddmc> line = lya`) on the uniform Lyman alpha slab and sphere of `mc_sphere_lya`: the slab against Neufeld (1990) and the sphere against Dijkstra et al. (2006) at aτ₀ of 10⁵ to 10⁷, the lattice against the analog kernel on the slab at τ₀ = 10⁶ with the node band's edge moved through the spectrum, and a resolution scan along Smith et al. (2018)'s matching line, PASS/FAIL on the median of the escaping |x| and the Kolmogorov distance (`--prob=mc_sphere_lya -mc -mpi`):
+```bash
+cd tst/montecarlo/sphere_lya
+python sphere_lya.py --path /path/to/athena --workdir DIR [--checks slab sphere analog scan] [--atau 1e5 1e6 1e7 --nz 32 --nx 32 --nphot 4000 --mcranks 8 --plot]
+python freq_interface_toy.py [--dx 10 5 2.5]
+```
+`freq_interface_toy.py` is the one-dimensional diffusion that chose the entry rule of the frequency interface (the conversion probability and the placement of an emerging photon) by its mean absorption time against the exact value; rerun it before changing either rule.
 The second driver runs the lattice over blocks and ranks with photon conservation, the repack knob byte-identical on one rank, and a static refinement block against the analog run.
 
 **Stratified disk atmosphere in spherical polar** against Feautrier, with either pusher: the end-to-end gate (`--prob=mc_isoth --coord=spherical_polar -mc -mpi`):
