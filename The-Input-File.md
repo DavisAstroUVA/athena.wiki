@@ -69,6 +69,7 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
   * `resonance` : resonance line scattering
   * `dust` : dust scattering
   * `user` : user scattering function will be provided in problem generator
+* `upar_sampler` (optional) : the sampler of the scattering atom's velocity along the photon in resonance scattering, `seon` (default; Seon & Kim 2020, a ratio-of-uniforms scheme whose cost does not grow with |x|) or `zheng` (Zheng & Miralda-Escudé 2002, the scheme of runs before 2026-11-22); the two are exact and interchangeable, and `seon` is cheaper wherever photons scatter in the wing (see [[Scattering]])
 * `absorption` (optional) : specifies absorption opacity (see [[Opacity]]). Choices:
   * `none` (default) : photons will not be absorbed
   * `freefree` : free-free absorption
