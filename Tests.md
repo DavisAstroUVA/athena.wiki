@@ -59,10 +59,10 @@ python ddmc_cube.py --path /path/to/athena --workdir DIR [--nx 16 --tau 40 --mb 
 python ddmc_blocks.py --path /path/to/athena --workdir DIR [--mcranks 1 4 16 --checks blocks repack refinement]
 ```
 
-**The frequency lattice** (`<ddmc> line = lya`) on the uniform Lyman alpha slab and sphere of `mc_sphere_lya`: the slab against Neufeld (1990) and the sphere against Dijkstra et al. (2006) at aτ₀ of 10⁵ to 10⁷, the lattice against the analog kernel on the slab at τ₀ = 10⁶ with the node band's edge moved through the spectrum, and a resolution scan along Smith et al. (2018)'s matching line, PASS/FAIL on the median of the escaping |x| and the Kolmogorov distance (`--prob=mc_sphere_lya -mc -mpi`):
+**The frequency lattice** (`<ddmc> line = lya`) on the uniform Lyman alpha slab and sphere of `mc_sphere_lya`: the slab against Neufeld (1990) and the sphere against Dijkstra et al. (2006) at aτ₀ of 10⁵ to 10⁷, the lattice against the analog kernel on the slab at τ₀ = 10⁶ with the node band's edge moved through the spectrum, and a resolution scan along Smith et al. (2018)'s matching line, PASS/FAIL on the median of the escaping |x| and the Kolmogorov distance (`--prob=mc_sphere_lya -mc -mpi`; `rsphere` is the sphere in spherical polar coordinates, a second build with `--coord=spherical_polar`, with a shell source at the inner edge behind a reflecting boundary and escape at the outer one, and `--geometry-moving rsphere` runs the moving check there):
 ```bash
 cd tst/montecarlo/sphere_lya
-python sphere_lya.py --path /path/to/athena --workdir DIR [--checks slab sphere analog scan moving] [--vel-moving 1 3 10 --nx-moving 16 32 --profile-moving homologous|uniform] [--reuse] [--atau 1e5 1e6 1e7 --nz 32 --nx 32 --nphot 4000 --mcranks 8 --plot]
+python sphere_lya.py --path /path/to/athena --workdir DIR [--checks slab sphere rsphere analog scan moving] [--path-spherical /path/to/spherical/athena --ntheta 8 --geometry-moving sphere|rsphere] [--vel-moving 1 3 10 --nx-moving 16 32 --profile-moving homologous|uniform] [--reuse] [--atau 1e5 1e6 1e7 --nz 32 --nx 32 --nphot 4000 --mcranks 8 --plot]
 python freq_interface_toy.py [--dx 10 5 2.5]
 python freq_drift_toy.py [--u 0 1 10] [--variants]
 ```
