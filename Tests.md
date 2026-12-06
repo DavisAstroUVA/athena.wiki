@@ -77,6 +77,12 @@ cd tst/montecarlo/disk_atmosphere
 python disk_atmosphere.py [--general-pusher] [--nphot N] [--nstep 3] [--mcranks N] [--ddmc] [--path /path/to/athena]
 ```
 
+**Coupling of the source terms to the fluid** (`--prob=mc_isoth --coord=cartesian -mc -hdf5`): a uniform grey absorbing slab under a blackbody face, `dynamic = true` and `coupled = true`, one cycle. The flux at optical depth τ is 2σT⁴E₃(τ), the absorbed power χ·2σT⁴E₂(τ) and the absorbed photons 2χΦE₂(τ) with Φ the face's photon flux, so the `mcsrc` force, heating and absorption count are checked layer by layer against exact cell averages, and the velocity and total energy gained in the cycle against dt times the `mcsrc` rates, to roundoff. The slabs differ in density unit (`rho_cgs`), which the coupling must not see (its momentum once carried a factor of the code-unit density, reported here as a ratio of rho_code), and in absorption method: `weight` deposits at the interaction through the default source-term update, `tau` along the step through the track-length estimator. The grey opacity is `mc_isoth`'s `<problem> kappa_abs`:
+```bash
+cd tst/montecarlo/coupling
+python coupling.py --path /path/to/athena --workdir DIR [--nphot 400000] [--tau 0.1 3 3 --rho-code 0.01 10 1 --abs-method weight weight tau]
+```
+
 **Table opacities** (`--prob=mc_readhdf -mc -mpi -hdf5` with the small snapshot in `~/mc_test/read_hdf5`, `--prob=mc_readhdf_gr --coord=gr_user -g -mc -mpi -hdf5` with the synthetic Kerr-Schild torus of `make_ks_snapshot.py`, or `--prob=mc_isoth_opac -mc -mpi -hdf5` for the box and atmosphere tests); see [[Table Opacities]] for what each checks:
 ```bash
 cd tst/montecarlo/opacity_table

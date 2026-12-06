@@ -25,6 +25,7 @@ In a run coupled to the gas (`coupled = true`) the source terms can be written:
 
 * `mcsrc` : all of the following
 * `Cooling` : net radiative cooling of each cell
+* `AbsWeight` : photons absorbed per unit volume and time
 * `RadforceF` : radiation force from the path-length estimator, with its error `RadforceF_err`
 * `RadforceS` : radiation force from the momentum change per scattering
 
