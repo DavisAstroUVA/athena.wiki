@@ -13,16 +13,16 @@ cd athena
 This distribution should have everything needed to perform the steps that follow.
 
 #### Configuring and Compiling
-An input file can be found in the Athena++ distribution at `inputs/mc/athinput.sphere_lya`. At the top we find the configuration instructions:
+An input file can be found in the Athena++ distribution at `inputs/mc/athinput.lya_lattice`. At the top we find the configuration instructions:
 ```
 <comment>
 problem   =  Lyman alpha escape from uniform isothermal sphere
 reference =
-configure = --prob=mc_sphere_lya -mc
+configure = --prob=mc_lya_lattice -mc
 ```
 Note that these are the minimum requirements, but it is often useful to compile with `-mpi` to speed up calculations if use of MPI is an option.  If HDF5 outputs are being requested, one also uses `-hdf5`.  One may also need to provide `--hdf5_path` followed by the path to the HDF5 library. But, for this problem we are not requesting HDF5 outputs so we configure and then compile with
 ```
-python configure.py --prob=mc_sphere_lya -mc -mpi
+python configure.py --prob=mc_lya_lattice -mc -mpi
 make clean
 make all
 ```
@@ -98,7 +98,7 @@ These are the parameters controlling the run. `x0 = 0.` means the photon sample 
 #### Running the Code
 Now we can run the code with our modified problem generator.
 ```
-mpirun -np 11 athena -i athinput.sphere_lya
+mpirun -np 11 athena -i athinput.lya_lattice
 ```
 This (of course) assumes that the `athena` binary has been copied to the current directory or is in the path.  This should take about a minute or less to run.  When finished, it will print some diagnostic output to the screen, including the wall clock time of the calculation and (currently) information about the number of escaping and absorbed photons, and the total number of scatterings.
 
@@ -121,7 +121,7 @@ We first join the individual `PhotonList` output files into a single file:
 ```
 python -m joinlists sphlya.out1 11 0 0 -rm
 ```
-`joinlists.py` is in the `vis/python/montecarlo` directory, which `python -m` finds through `PYTHONPATH` (see [[Photon List Analysis]]).  This deletes the original files and produces a single file named `sphlya.out3.list`. Now we want to use this list to make a `Spectrum`.  There are standard Python scripts for doing this in `vis/python/montecarlo` but these are (currently) calibrated towards continuum spectra.  To make a spectrum that will have units of Doppler widths on the horizontal axis, we use special purpose scripts found in `vis/python/montecarlo/problem_specific/sphere_lya`:
+`joinlists.py` is in the `vis/python/montecarlo` directory, which `python -m` finds through `PYTHONPATH` (see [[Photon List Analysis]]).  This deletes the original files and produces a single file named `sphlya.out3.list`. Now we want to use this list to make a `Spectrum`.  There are standard Python scripts for doing this in `vis/python/montecarlo` but these are (currently) calibrated towards continuum spectra.  To make a spectrum that will have units of Doppler widths on the horizontal axis, we use special purpose scripts found in `vis/python/montecarlo/problem_specific/lya_lattice`:
 ```
 python make_lyaspec.py sphlya.out1.list 64 1.e4 10.
 ```
@@ -142,9 +142,9 @@ python plot_time.py sphlya.out1.tdist
 with the default input parameters plotting horizontal time axis in units of seconds.
 
 #### Understanding the Problem Generator
-Now take a look at the problem generator.  All problem generators can be found in `src/pgen/` and this problem is specified the `mc_sphere_lya.cpp` file.  The top of the file includes a brief description of the problem generator and the include statements for a number of system header files and several Athena++ specific header files.  Note that any statement beginning with a `#` is a pre-processor directive that is evaluated at compilation.  Hence the check `#if !MONTE_CARLO_STATIC` is evaluated at compilation (at the very end since problem generators are compiled last).
+Now take a look at the problem generator.  All problem generators can be found in `src/pgen/` and this problem is specified the `mc_lya_lattice.cpp` file.  The top of the file includes a brief description of the problem generator and the include statements for a number of system header files and several Athena++ specific header files.  Note that any statement beginning with a `#` is a pre-processor directive that is evaluated at compilation.  Hence the check `#if !MONTE_CARLO_STATIC` is evaluated at compilation (at the very end since problem generators are compiled last).
 
-This problem generator uses an anonymous `namespace`. The variables in anonymous namespace act global variables within the translation unit, which means all functions defined in the `mc_sphere_lya.cpp` file.  The alternative would be to add `static` and declare the variables outside of any function, but for various reason anonymous namespaces are generally preferred.  In practical terms, this means the variables like `rad0` can be initialized in one function within the file, and then used by another function.  Two function declarations also appear in the `namespace`.  Theses functions will be used to determine when to stop integrating photon samples and will be enrolled and defined below.
+This problem generator uses an anonymous `namespace`. The variables in anonymous namespace act global variables within the translation unit, which means all functions defined in the `mc_lya_lattice.cpp` file.  The alternative would be to add `static` and declare the variables outside of any function, but for various reason anonymous namespaces are generally preferred.  In practical terms, this means the variables like `rad0` can be initialized in one function within the file, and then used by another function.  Two function declarations also appear in the `namespace`.  Theses functions will be used to determine when to stop integrating photon samples and will be enrolled and defined below.
 
 The function `MeshBlock::ProblemGenerator` is a standard Athena++ function that is used to initialize physical variables that are integrated or needed for integration of (magneto)hydrodynamics, etc.  For Monte Carlo applications, it is primarily used to initialize the hydro variables that are needed for computing opacities, emissivity, and other properties that are needed for radiation transfer.  The key thing to understand is that the conserved variables (density, momentum density, and total energy density) are what need to be initialized here.
 

@@ -33,7 +33,7 @@ Tables meant for two-band runs should carry the Rosseland absorption block: with
 | key (`<opacitytable>`) | default | meaning |
 |---|---|---|
 | `opacity_file` | required | the table |
-| `nfree_file` | none | free electrons per atom; `none` spells no file, so a deck can override it from the command line |
+| `nfree_file` | none | free electrons per atom; `none` spells no file, so an input file can override it from the command line |
 | `table_groups` | `mean` | how the group values are read, see below |
 | `table_above` | `freefree` under `mean`, `clamp` under `edge` | above the top group: analytic free-free, the top value, or nothing |
 | `table_emax` | 0 | keV; with `table_above = freefree`, groups of the same spacing up to this energy carry free-free emission for gas hotter than the table |
