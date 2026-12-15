@@ -69,7 +69,7 @@ The following is a list of the blocks and parameters used by the Monte Carlo mod
   * `resonance` : resonance line scattering
   * `dust` : dust scattering
   * `user` : user scattering function will be provided in problem generator
-* `upar_sampler` (optional) : the sampler of the scattering atom's velocity along the photon in resonance scattering, `seon` (default; Seon & Kim 2020, a ratio-of-uniforms scheme whose cost does not grow with |x|) or `zheng` (Zheng & Miralda-Escudé 2002, the scheme of runs before 2026-11-22); the two are exact and interchangeable, and `seon` is cheaper wherever photons scatter in the wing (see [[Scattering]])
+* `upar_sampler` (optional) : the sampler of the scattering atom's velocity along the photon in resonance scattering, `seon` (default; Seon & Kim 2020, a ratio-of-uniforms scheme whose cost does not grow with |x|) or `zheng` (Zheng & Miralda-Escudé 2002); the two are exact and statistically interchangeable but draw different random sequences, so a run is bitwise reproducible only under the sampler it was made with, and `seon` is cheaper wherever photons scatter in the wing (see [[Scattering]])
 * `absorption` (optional) : specifies absorption opacity (see [[Opacity]]). Choices:
   * `none` (default) : photons will not be absorbed
   * `freefree` : free-free absorption
@@ -133,5 +133,5 @@ The mesh's own keys `balancer`, `tolerance`, `interval` and `cost_file`, and the
 ### The `<ddmc>` Block
 `enable`, `tau`, `emergence`, `report`, `kgreens_file`, and for the Lyman alpha frequency lattice `line`, `line_temp`, `xmax`, `dx`, `core_width`, `core_min` (the narrowest core node a cell may hold, in its own Doppler widths) and `visit_file` (where the core-visit table is cached between runs); see [[Discrete Diffusion]].
 
-### Keys that moved
-The keys of the `<sampling>`, `<loadbalancing>` and `<randomwalk>` blocks, and the bins of the `mcscat` output, used to be read from `<montecarlo>` (as `lb_*`, `accel_*`, `wwin_*`, `nf_scat` and so on). A run that still sets one of them there stops at start-up with a message naming the block and key it is now read from, so an old input file cannot be silently misread.
+### Keys outside their block
+The keys of the `<sampling>`, `<loadbalancing>` and `<randomwalk>` blocks and the bins of the `mcscat` output are read only from those blocks. An input file that sets one of them in `<montecarlo>` (under the names `lb_*`, `accel_*`, `wwin_*`, `nf_scat` and so on) stops at start-up with a message naming the block and key that holds it, so such a file cannot be silently misread.
