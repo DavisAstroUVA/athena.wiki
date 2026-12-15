@@ -16,7 +16,7 @@ In the Compton limit, the frequency dependence of the Klein-Nishina cross-sectio
 Resonance line opacity is determined by the oscillator strength of the transition, the number density of scatterers and the Voigt cross-section for a given damping constant. Currently the oscillator strength and damping constant correspond to Lyman <var>&alpha;</var>, and the number density of hydrogen is computed from the density assuming neutral atomic hydrogen.
 
 #### Dust opacity
-`scattering = dust` and `absorption = dust` give a grey dust opacity per gram with an albedo, for the dust test problems; the parameters are set in the problem generator.
+`scattering = dust` and `absorption = dust` give a gray dust opacity per gram with an albedo, for the dust test problems; the parameters are set in the problem generator.
 
 #### Free-free absorption opacity
 Free-free absorption opacity is computed from the formulas in Rybicki & Lightman (1979), section 5.3, with the electron and ion densities of the cell and a Gaunt factor of 1. The part of the coefficient that does not depend on frequency is computed once per cell per transport (`ComputeFreeFreePrefactor`), which matters under the general pusher where the opacity is evaluated at every step.

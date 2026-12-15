@@ -17,7 +17,7 @@ This creates the executable `bin/athena`.
 The Makefile tracks no header dependencies: this is the upstream Athena++ convention and it is kept here. A plain `make` after editing any `.hpp` file rebuilds only the `.cpp` files that changed, and the result is one of
 
 * a **link error** naming an undefined symbol or a vtable, if the change altered a class's virtual functions, which is annoying but obvious; or
-* a **silently mismatched binary**, if the change altered a type's size or layout. Half the objects then use the old layout and half the new, so reads of a member return another member's bytes. This presents as impossible behaviour, a flag that is true where it is set and false where it is read through the same pointer, and is easy to spend a long time misdiagnosing as a logic error.
+* a **silently mismatched binary**, if the change altered a type's size or layout. Half the objects then use the old layout and half the new, so reads of a member return another member's bytes. This presents as impossible behavior, a flag that is true where it is set and false where it is read through the same pointer, and is easy to spend a long time misdiagnosing as a logic error.
 
 Anything that changes a layout counts, including a one-word edit such as giving an enum a different underlying type. If a build behaves inexplicably, check `ls -l obj/ src/**/*.hpp` for object files older than a header before debugging further.
 

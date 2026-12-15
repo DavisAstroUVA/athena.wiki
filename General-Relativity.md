@@ -11,5 +11,5 @@ Opacities, emission and scattering are evaluated in the comoving frame of the ga
 #### Known limits
 * The step size: the escaping fraction of a run depends weakly on `stepsize` (a first-order trend of about 2.5% between `0.1` and the zero-step limit on a hard X-ray binary), so use `0.05` where a percent matters.
 * The polar axis of a spherical Kerr-Schild grid: a photon that reaches the axis is destroyed with a warning (a stub boundary), and the integrator can run away near <var>&theta;</var> = 0. Both fixes are specified in `doc/monte_carlo/polar_axis_notes.md` in the repository and deferred; Cartesian Kerr-Schild has no axis and is unaffected.
-* The radiation moment tensors in a curved metric are still formed with the metric at the cell centre rather than at the photon, the one place where that approximation remains; `doc/monte_carlo/gr_moments_status.md` records its size and why it was deferred.
+* The radiation moment tensors in a curved metric are still formed with the metric at the cell center rather than at the photon, the one place where that approximation remains; `doc/monte_carlo/gr_moments_status.md` records its size and why it was deferred.
 * Faraday rotation and conversion are not implemented; the plan is in `doc/monte_carlo/faraday_rotation_plan.md`.

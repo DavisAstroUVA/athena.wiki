@@ -5,7 +5,7 @@ The Monte Carlo module supports several scattering processes: electron scatterin
 * `thomson` : electron scattering in the coherent, non-relativistic Thomson limit
 * `compton` : electron scattering in the incoherent, Compton limit
 * `resonance` : resonance line scattering
-* `dust` : dust scattering with a grey opacity and albedo
+* `dust` : dust scattering with a gray opacity and albedo
 * `user` : user scattering function will be provided in the problem generator
 
 The electron scattering options `thomson` and `compton` have polarized and unpolarized versions, selected by `polarized` in the `<montecarlo>` block. Each scattering process has a corresponding opacity function that is set with it (see [[Opacity]]). Isotropic scattering uses the Thomson opacity, since it is included for code comparison and testing. The scattering functions are in `src/monte_carlo/scattering.cpp` and the opacity functions in `src/monte_carlo/opacity.cpp`.
@@ -22,7 +22,7 @@ In the Compton limit the photon energy changes by the transfer to the scattering
 Resonant line scattering currently assumes the Lyman <var>&alpha;</var> transition of hydrogen, although it could be modified for other lines. As with Compton scattering it is incoherent: a scattering atom is drawn from the Maxwell-Boltzmann distribution weighted by the line profile, a new direction is drawn from the dipole phase function, and the photon energy is updated. The atom's velocity along the photon comes from the ratio-of-uniforms scheme of Seon & Kim (2020) by default or, with `upar_sampler = zheng` in `<montecarlo>`, from the rejection scheme of Zheng & Miralda-Escudé (2002) that earlier runs used; both are exact, and the first costs one to four draws per scattering at every frequency where the second costs 1.5/|x| draws in the wing and tens of thousands at the edge of the Doppler core, so a deep line runs faster under it (14 percent on a slab at 10 K, more at 10⁴ K). The two give statistically identical results from different random sequences, so a run is bitwise reproducible only under the sampler it was made with. Polarized scattering is not supported for resonance lines. A run with resonant scattering spends most of its time on the few photons that scatter the most; `scattering_histogram.py` (see [[Photon List Analysis]]) shows the distribution of scattering counts, and `checkscat` warns about outliers.
 
 #### Dust scattering
-`scattering = dust` scatters with a grey dust opacity and a Henyey-Greenstein-type phase function; the dust test problem (`mc_dust`) sets the parameters.
+`scattering = dust` scatters with a gray dust opacity and a Henyey-Greenstein-type phase function; the dust test problem (`mc_dust`) sets the parameters.
 
 #### User defined scattering
 If `scattering = user`, the code expects two functions from the problem generator: one to perform the scattering and one for the scattering opacity, enrolled in `MonteCarlo::InitUserMonteCarloData` by `MonteCarlo::EnrollUserScatteringFunction` and `MonteCarlo::EnrollUserOpacityFunction`. The scattering function is called on a range of photons, from index `ips` to `ipe`, of the block's photon arrays; the opacity function on one photon:

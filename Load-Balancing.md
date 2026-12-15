@@ -1,5 +1,5 @@
 ### Load Balancing
-The cost of transporting a block's photons is set by its optical depth, not its cell count, so a domain decomposition that balances cells leaves some ranks with most of the work. The module measures every block's transport time, adds it to the mesh's per-block cost, and lets the mesh's balancer redistribute blocks between ranks so that the predicted cost of the busiest rank is as small as possible; the photons resident on a block, its moment arrays and its random-number state move with it. Costs are measured, not modelled, so the first transport of a run starts with whatever layout the mesh built, and every later decision uses what the previous transport cost. The full account is the [load-balancing guide](pdf/load_balancing_guide.pdf).
+The cost of transporting a block's photons is set by its optical depth, not its cell count, so a domain decomposition that balances cells leaves some ranks with most of the work. The module measures every block's transport time, adds it to the mesh's per-block cost, and lets the mesh's balancer redistribute blocks between ranks so that the predicted cost of the busiest rank is as small as possible; the photons resident on a block, its moment arrays and its random-number state move with it. Costs are measured, not modeled, so the first transport of a run starts with whatever layout the mesh built, and every later decision uses what the previous transport cost. The full account is the [load-balancing guide](pdf/load_balancing_guide.pdf).
 
 Two things follow. The layout can only improve once a transport has been timed, so a run of one output interval gains nothing unless a cost file from an earlier run or the photon-count guess below is given. And costs are comparable only when the work per photon is stationary, which holds for a static run over its intervals and for the repeated transports of a dynamic run.
 
@@ -23,7 +23,7 @@ All in the `<loadbalancing>` block: the first four are the mesh's own, the rest 
 | `max_per_transport` | 4 | cap on redistributions within one transport |
 | `min_window` | `check_interval` | synchronous loop: rounds after a redistribution before the next check |
 | `min_gain` | 0.05 | required fractional improvement of the predicted busiest rank |
-| `partition` | `optimal` | contiguous partition of the block list: `optimal` minimises the busiest rank exactly, `greedy` is the mesh's cheaper heuristic |
+| `partition` | `optimal` | contiguous partition of the block list: `optimal` minimizes the busiest rank exactly, `greedy` is the mesh's cheaper heuristic |
 | `cost_decay` | 1.0 | after a check that keeps the layout, multiply the accumulated costs by this; below 1 forgets old cost |
 | `report` | `false` | print the per-rank and per-block cost report after each transport and the cost of each move |
 | `test_repack`, `test_costs` | `none`, `measured` | test knobs; leave at their defaults |
